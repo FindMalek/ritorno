@@ -21,25 +21,37 @@ function authorization(env: OpenObserveEnv) {
 /**
  * Wraps the logger's `write`: json lines still go to stdout and are also posted, in batches, to the `logs` stream of
  * OpenObserve with the service and the deploy env, so staging and production stay apart. A failed post drops the batch
- * silently, since logging it would log again.
+ * silently, since logging it would log again, and one post at a time is in flight, a batch is dropped while the previous one is still pending.
  */
 export function shipLogs(env: OpenObserveEnv, service: string, write: (line: string) => void, send = fetch) {
   let batch: Array<Record<string, unknown>> = []
+  let inFlight = false
   const flush = () => {
     if (!batch.length) return
     const body = JSON.stringify(batch)
     batch = []
+    if (inFlight) return
+    inFlight = true
     void send(`${env.OPENOBSERVE_URL}/api/${env.OPENOBSERVE_ORG}/${stream(env)}/_json`, {
       method: "POST",
       headers: { Authorization: authorization(env), "Content-Type": "application/json" },
       body,
-    }).catch(() => undefined)
+      signal: AbortSignal.timeout(5000),
+    })
+      .catch(() => undefined)
+      .finally(() => {
+        inFlight = false
+      })
   }
   setInterval(flush, FLUSH_MS).unref()
   return (line: string) => {
     write(line)
     if (!line.startsWith("{")) return
-    batch.push({ ...JSON.parse(line), service, env: env.DEPLOY_ENV })
+    try {
+      batch.push({ ...JSON.parse(line), service, env: env.DEPLOY_ENV })
+    } catch {
+      return
+    }
     if (batch.length >= MAX_BATCH) flush()
   }
 }

@@ -1,10 +1,10 @@
 import type { ApiEnv } from "@ritorno/env/api"
 import { errorSummary } from "@ritorno/logger"
-import { scrubEvent } from "@ritorno/logger/scrub"
+import { sentryOptions } from "@ritorno/logger/scrub"
 import * as Sentry from "@sentry/bun"
 
 export function initSentry(env: ApiEnv) {
-  Sentry.init({ dsn: env.GLITCHTIP_DSN, environment: env.DEPLOY_ENV, beforeSend: scrubEvent })
+  Sentry.init(sentryOptions(env.GLITCHTIP_DSN, env.DEPLOY_ENV))
 }
 
 /** A failed job goes to GlitchTip with its name and id only: the payload and the raw error can hold guest data. */
