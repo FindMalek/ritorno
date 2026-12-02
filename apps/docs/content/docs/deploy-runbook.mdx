@@ -22,6 +22,10 @@ All hosts are under `findmalek.engineer`. Health: the api answers `/health`, and
 
 App secrets come from Infisical, see [secrets](/docs/secrets): the deploy job exports the `staging` or `prod` environment and writes it, with the computed urls and flags, to the Dokploy compose env before deploying. Without the `INFISICAL_*` settings the env already in Dokploy is used.
 
+## Internal docs password
+
+On staging and production every docs page except the hotel staff guide (`/docs/guide/**`, its `.md` form, search, `llms.txt` and the sitemap, which list the guide only) asks for a password with basic auth: any user name, the password is `DOCS_INTERNAL_PASSWORD`. It lives in Infisical (`staging` and `prod`) like the other secrets and reaches the `docs` service through the compose env. Without it those environments answer 503 on internal pages instead of opening them. Local dev, tests and PR previews stay open. Rotate it by changing the value and redeploying. Internal pages answer `X-Robots-Tag: noindex`.
+
 ## Set up from scratch
 
 0. optional: the Infisical settings (secrets `INFISICAL_CLIENT_ID`, `INFISICAL_CLIENT_SECRET`, variables `INFISICAL_URL`, `INFISICAL_PROJECT_ID`), see [secrets](/docs/secrets)

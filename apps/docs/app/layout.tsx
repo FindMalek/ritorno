@@ -17,7 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className={cn("antialiased", fontVariables, "font-sans")}>
       <body className="flex min-h-screen flex-col">
         {/* The search route serves a prebuilt index (staticGET), so the dialog has to search it client side. */}
-        <RootProvider theme={{ enabled: false }} search={{ options: { type: "static" } }}>
+        <RootProvider theme={{ enabled: false }} search={{ options: { type: "static", api: "/docs/search.json" } }}>
           {children}
         </RootProvider>
       </body>

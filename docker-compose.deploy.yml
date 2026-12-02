@@ -158,6 +158,8 @@ services:
       WEB_URL: ${WEB_URL:?}
       DASHBOARD_URL: ${DASHBOARD_URL:?}
       DOCS_URL: ${DOCS_URL:?}
+      DEPLOY_ENV: ${DEPLOY_ENV:?}
+      DOCS_INTERNAL_PASSWORD: ${DOCS_INTERNAL_PASSWORD:-}
     expose:
       - "3003"
 
