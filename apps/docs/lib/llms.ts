@@ -1,6 +1,8 @@
+import { nextEnv } from "@ritorno/env/next"
 import { getMarkdownComponents } from "@/components/markdown"
+import { isLocked } from "@/lib/access"
 import { SITE } from "@/lib/site"
-import { source } from "@/lib/source"
+import { publicSource, source } from "@/lib/source"
 
 type DocsPage = NonNullable<ReturnType<typeof source.getPage>>
 
@@ -13,20 +15,23 @@ export function findPage(slug: string[]): DocsPage | undefined {
   return source.getPage(slug.length === 1 && slug[0] === "index" ? [] : slug)
 }
 
+/** What llms.txt and the sitemap list: the staff guide alone where the docs are locked. */
+export const listedSource = (): typeof source => (isLocked(nextEnv()) ? publicSource : source)
+
 /** Pages in sidebar order (meta.json), not file order. */
-export function getOrderedPages(): DocsPage[] {
+export function getOrderedPages(from: typeof source = listedSource()): DocsPage[] {
   const pages: DocsPage[] = []
   const walk = (nodes: ReturnType<typeof source.getPageTree>["children"]) => {
     for (const node of nodes) {
       if (node.type === "page") {
-        const page = source.getPages().find((p) => p.url === node.url)
+        const page = from.getPages().find((p) => p.url === node.url)
         if (page) pages.push(page)
       } else if (node.type === "folder") {
         walk(node.children)
       }
     }
   }
-  walk(source.getPageTree().children)
+  walk(from.getPageTree().children)
   return pages
 }
 

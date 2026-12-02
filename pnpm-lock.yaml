@@ -366,6 +366,9 @@ importers:
       '@next/env':
         specifier: 'catalog:'
         version: 16.4.6
+      '@ritorno/env':
+        specifier: workspace:*
+        version: link:../../packages/env
       '@ritorno/ui':
         specifier: workspace:*
         version: link:../../packages/ui

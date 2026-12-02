@@ -13,6 +13,7 @@
   "dependencies": {
     "@ritorno/ui": "workspace:*",
     "@next/env": "catalog:",
+    "@ritorno/env": "workspace:*",
     "fumadocs-core": "catalog:",
     "fumadocs-mdx": "catalog:",
     "fumadocs-ui": "catalog:",

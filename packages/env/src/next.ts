@@ -8,6 +8,9 @@ const schema = z.object({
   API_PUBLIC_URL: z.url().default("http://localhost:3001"),
   DASHBOARD_URL: z.url().default("http://localhost:3002"),
   DOCS_URL: z.url().default("http://localhost:3003"),
+  /** staging and production lock every docs page but the staff guide behind this password; other environments stay open. */
+  DEPLOY_ENV: z.string().default("local"),
+  DOCS_INTERNAL_PASSWORD: z.string().min(1).optional(),
   /** Commit the image was built from (Docker build arg), reported by /api/version so a deploy can wait for it. */
   GIT_SHA: z.string().optional(),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),

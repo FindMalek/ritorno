@@ -23,7 +23,7 @@ export const SCHEMA_SERVICES = { api: ["api", "worker"], next: ["web", "dashboar
 export const SET_BY_IMAGE = new Set(["NODE_ENV", "PORT"])
 
 /** Keys only one of the schema's services reads: the http server alone decides whether to run jobs in-process. */
-export const ONLY_IN = { JOBS_WORKER: "api" }
+export const ONLY_IN = { JOBS_WORKER: "api", DOCS_INTERNAL_PASSWORD: "docs" }
 
 /**
  * The `environment` and `build.args` keys of each service in docker-compose.deploy.yml, with `<<: *anchor` merges
