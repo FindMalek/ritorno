@@ -1,4 +1,5 @@
 import { nextEnv } from "@ritorno/env/next"
+import { sentryOptions } from "@ritorno/logger/scrub"
 import * as Sentry from "@sentry/nextjs"
 import type { Instrumentation } from "next"
 
@@ -11,7 +12,8 @@ startups.push(async () => {
   registerLogger({ level: loadEnv().LOG_LEVEL })
 })
 startups.push(() => {
-  Sentry.init({ dsn: nextEnv().NEXT_PUBLIC_GLITCHTIP_DSN })
+  const { NEXT_PUBLIC_GLITCHTIP_DSN: dsn, NEXT_PUBLIC_DEPLOY_ENV: environment } = nextEnv()
+  Sentry.init(sentryOptions(dsn, environment))
 })
 
 const requestErrorHandlers: Instrumentation.onRequestError[] = []

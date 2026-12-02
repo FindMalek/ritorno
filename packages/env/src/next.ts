@@ -19,6 +19,8 @@ const schema = z.object({
   NEXT_PUBLIC_UMAMI_URL: z.url().default("https://cloud.umami.is"),
   NEXT_PUBLIC_UMAMI_WEBSITE_ID: z.string().optional(),
   NEXT_PUBLIC_GLITCHTIP_DSN: z.string().optional(),
+  /** The GlitchTip environment tag of browser and Next server errors, inlined at build time (`DEPLOY_ENV` of the stack). */
+  NEXT_PUBLIC_DEPLOY_ENV: z.string().default("local"),
 })
 
 export const nextEnv = (source?: Record<string, string | undefined>) => parseEnv(schema, source)
