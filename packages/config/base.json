@@ -12,6 +12,7 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
+    "types": ["bun"],
     "target": "ES2022",
     "noEmit": true
   }
