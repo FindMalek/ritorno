@@ -6,6 +6,7 @@ import {
   IMPORT_FIELDS,
   type ImportField,
   type ImportMapping,
+  importTable,
   sampleCells,
 } from "@ritorno/common/guest-import"
 import type { HotelLanguage } from "@ritorno/common/hotel"
@@ -18,6 +19,7 @@ import {
   guestCreateSchema,
   guestFromImportRow,
 } from "@ritorno/common/schemas"
+import { parseXlsx } from "@ritorno/common/xlsx"
 import { orpc } from "@ritorno/orpc/react"
 import { Button } from "@ritorno/ui/components/button"
 import { Checkbox } from "@ritorno/ui/components/checkbox"
@@ -71,6 +73,7 @@ export function GuestImport({ defaultLanguage }: { defaultLanguage: HotelLanguag
   const [error, setError] = useState<string | null>(null)
   const [fileName, setFileName] = useState("")
   const [table, setTable] = useState<string[][] | null>(null)
+  const [lines, setLines] = useState<number[]>([])
   const [mapping, setMapping] = useState<ImportMapping | null>(null)
   const [detected, setDetected] = useState<ImportMapping | null>(null)
   const [unmatched, setUnmatched] = useState<number[]>([])
@@ -89,22 +92,25 @@ export function GuestImport({ defaultLanguage }: { defaultLanguage: HotelLanguag
   const rows = useMemo<GuestImportRow[]>(() => {
     if (!mapping) return []
     return body.map((row, index) => ({
-      line: index + 2,
+      line: lines[index] ?? index + 2,
       ...Object.fromEntries(
         IMPORT_FIELDS.map((field) => [field, mapping[field] >= 0 ? row[mapping[field]] : undefined]),
       ),
     }))
-  }, [body, mapping])
+  }, [body, mapping, lines])
 
   const review = useMemo(() => {
-    const problems: { line: number; field: (typeof PROBLEM_FIELDS)[number] | "row" }[] = []
+    const problems: { line: number; field: (typeof PROBLEM_FIELDS)[number] | "row"; value: string }[] = []
     const phones: string[] = []
     const checked = rows.map((row) => {
       const parsed = guestCreateSchema.safeParse(
         guestFromImportRow(row, { defaultLanguage: language, confirmConsent: true }),
       )
       if (parsed.success) phones.push(parsed.data.phone)
-      else problems.push({ line: row.line, field: problemOf(parsed.error.issues[0]?.path.join(".") ?? "") })
+      else {
+        const field = problemOf(parsed.error.issues[0]?.path.join(".") ?? "")
+        problems.push({ line: row.line, field, value: field === "row" ? "" : (row[field]?.trim() ?? "") })
+      }
       return { row, guest: parsed.success ? parsed.data : null }
     })
     const guests = checked.flatMap(({ guest }) => (guest ? [guest] : []))
@@ -182,11 +188,20 @@ export function GuestImport({ defaultLanguage }: { defaultLanguage: HotelLanguag
     setError(null)
     if (!file) return
     if (file.size > GUEST_IMPORT_MAX_BYTES) return setError(t("tooBig"))
-    const parsed = parseCsv(await file.text()).filter((row) => row.some((cell) => cell.trim() !== ""))
+    const isExcel = /\.xlsx$/i.test(file.name)
+    if (/\.xls$/i.test(file.name)) return setError(t("oldExcel"))
+    let cells: string[][]
+    try {
+      cells = isExcel ? parseXlsx(new Uint8Array(await file.arrayBuffer())) : parseCsv(await file.text())
+    } catch {
+      return setError(t("unreadable"))
+    }
+    const { table: parsed, lines: sheetLines } = importTable(cells)
     if (parsed.length < 2) return setError(t("empty"))
     if (parsed.length - 1 > GUEST_IMPORT_MAX_ROWS) return setError(t("tooMany", { rows: GUEST_IMPORT_MAX_ROWS }))
     const guess = guessImportColumns(parsed[0] ?? [], parsed.slice(1))
     setTable(parsed)
+    setLines(sheetLines)
     setFileName(file.name)
     setMapping(guess.mapping)
     setDetected(guess.mapping)
@@ -201,12 +216,12 @@ export function GuestImport({ defaultLanguage }: { defaultLanguage: HotelLanguag
   }
 
   function report(errors: { line: number; message: string }[]) {
-    const lines = errors.map(({ line, message }) => [
+    const entries = errors.map(({ line, message }) => [
       String(line),
       t(`problem.${problemOf(message)}`),
-      ...(table?.[line - 1] ?? []),
+      ...(table?.[lines.indexOf(line) + 1] ?? []),
     ])
-    const csv = toCsv([[t("lineColumn"), t("errorColumn"), ...headers], ...lines])
+    const csv = toCsv([[t("lineColumn"), t("errorColumn"), ...headers], ...entries])
     download("import-errors.csv", `\uFEFF${csv}`, "text/csv;charset=utf-8")
   }
 
@@ -297,7 +312,7 @@ export function GuestImport({ defaultLanguage }: { defaultLanguage: HotelLanguag
             <input
               id="import-file"
               type="file"
-              accept=".csv,text/csv"
+              accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               className="sr-only"
               onChange={(event) => void pick(event.target.files?.[0])}
             />
@@ -425,7 +440,14 @@ export function GuestImport({ defaultLanguage }: { defaultLanguage: HotelLanguag
               <ul className="flex flex-col divide-y rounded-lg border bg-card text-sm">
                 {review.problems.slice(0, 6).map((problem) => (
                   <li key={problem.line} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                    <span>{t(`problem.${problem.field}`)}</span>
+                    <span className="flex min-w-0 flex-col">
+                      <span>{t(`problem.${problem.field}`)}</span>
+                      {problem.value && (
+                        <span dir="auto" className="truncate text-muted-foreground">
+                          {problem.value}
+                        </span>
+                      )}
+                    </span>
                     <span className="shrink-0 text-muted-foreground tabular-nums">
                       {t("line", { line: problem.line })}
                     </span>

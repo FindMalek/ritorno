@@ -603,6 +603,9 @@ importers:
 
   packages/common:
     dependencies:
+      fflate:
+        specifier: 'catalog:'
+        version: 0.8.2
       libphonenumber-js:
         specifier: 'catalog:'
         version: 1.13.17

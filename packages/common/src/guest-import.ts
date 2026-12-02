@@ -137,3 +137,30 @@ export function guessImportColumns(
   byContent("email", (cell) => cell.includes("@"))
   return { mapping, unmatchedConsent }
 }
+
+/** A sheet ready for the column step: header names on top, and the line each row below them had in the file. */
+export interface ImportTable {
+  table: string[][]
+  lines: number[]
+}
+
+/**
+ * PMS exports and hand made sheets start with a title, a date or a merged banner above the real header. The header is
+ * the first of the top rows that is nearly as full as the fullest one; a blank header cell is named `Column N`.
+ */
+export function importTable(input: string[][]): ImportTable {
+  const filled = (row: string[]) => row.filter((cell) => cell.trim() !== "").length
+  const rows = input
+    .map((cells, index) => ({ cells, line: index + 1, count: filled(cells) }))
+    .filter((row) => row.count)
+  const top = rows.slice(0, 10).map((row) => row.count)
+  const widest = Math.max(0, ...top)
+  const at = Math.max(
+    0,
+    top.findIndex((count) => count >= Math.min(2, widest) && count >= widest * 0.75),
+  )
+  const body = rows.slice(at + 1)
+  const width = Math.max(0, ...rows.slice(at).map((row) => row.cells.length))
+  const header = Array.from({ length: width }, (_, index) => rows[at]?.cells[index]?.trim() || `Column ${index + 1}`)
+  return { table: [header, ...body.map((row) => row.cells)], lines: body.map((row) => row.line) }
+}

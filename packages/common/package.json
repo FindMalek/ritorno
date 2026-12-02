@@ -29,6 +29,7 @@
     "./campaigns": "./src/campaigns.ts",
     "./demo": "./src/demo.ts",
     "./csv": "./src/csv.ts",
+    "./xlsx": "./src/xlsx.ts",
     "./offers": "./src/offers.ts",
     "./offer-tokens": "./src/offer-tokens.ts",
     "./survey": "./src/survey.ts",
@@ -39,6 +40,7 @@
     "test": "bun test"
   },
   "dependencies": {
+    "fflate": "catalog:",
     "libphonenumber-js": "catalog:",
     "zod": "catalog:"
   },
