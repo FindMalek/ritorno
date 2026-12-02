@@ -440,7 +440,8 @@
       "consentFor": "Accord : {channels}",
       "consentNone": "Aucun accord de message",
       "oldExcel": "C'est un ancien fichier Excel (.xls). Enregistrez-le en .xlsx ou CSV et réessayez.",
-      "unreadable": "Nous n'avons pas pu lire ce fichier. Enregistrez-le en .xlsx ou CSV et réessayez."
+      "unreadable": "Nous n'avons pas pu lire ce fichier. Enregistrez-le en .xlsx ou CSV et réessayez.",
+      "columnName": "Colonne {n}"
     },
     "detail": {
       "contact": "Contact",

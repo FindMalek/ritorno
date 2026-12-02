@@ -440,7 +440,8 @@
       "consentFor": "Consent: {channels}",
       "consentNone": "No message consent",
       "oldExcel": "This is an old Excel file (.xls). Save it as .xlsx or CSV and try again.",
-      "unreadable": "We could not read this file. Save it as .xlsx or CSV and try again."
+      "unreadable": "We could not read this file. Save it as .xlsx or CSV and try again.",
+      "columnName": "Column {n}"
     },
     "detail": {
       "contact": "Contact",

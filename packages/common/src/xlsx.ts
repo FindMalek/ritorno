@@ -1,6 +1,7 @@
-import { unzipSync } from "fflate"
+import { Unzip, UnzipInflate, UnzipPassThrough } from "fflate"
 
-const MAX_PART_BYTES = 30_000_000
+/** Inflated bytes of all parts together: the size a zip declares is the attacker's to choose, so this counts real output. */
+const MAX_INFLATED_BYTES = 40_000_000
 const MAX_COLUMNS = 200
 const MAX_ROWS = 20_000
 
@@ -14,7 +15,9 @@ const decode = (text: string) =>
 
 /** All the `<t>` text of one rich or plain string item. */
 const textOf = (xml: string) =>
-  [...xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map((match) => decode(match[1] ?? "")).join("")
+  [...xml.replace(/<rPh[\s\S]*?<\/rPh>/g, "").matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)]
+    .map((match) => decode(match[1] ?? ""))
+    .join("")
 
 const BUILT_IN_DATES = new Set([
   14, 15, 16, 17, 18, 19, 20, 21, 22, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56,
@@ -53,27 +56,74 @@ function numberText(raw: string, isDate: boolean): string {
   return Number.isInteger(value) && Math.abs(value) < 1e15 ? String(value) : raw
 }
 
+const WANTED = /^xl\/(worksheets\/[^/]+\.xml|sharedStrings\.xml|styles\.xml|workbook\.xml|_rels\/workbook\.xml\.rels)$/
+
+/** The wanted parts of the zip, inflated in a stream that stops as soon as the real output passes the cap. */
+function unzipParts(bytes: Uint8Array): Record<string, Uint8Array> {
+  const chunks: Record<string, Uint8Array[]> = {}
+  let total = 0
+  const unzip = new Unzip()
+  unzip.register(UnzipInflate)
+  unzip.register(UnzipPassThrough)
+  unzip.onfile = (file) => {
+    if (!WANTED.test(file.name)) return
+    const list: Uint8Array[] = []
+    chunks[file.name] = list
+    file.ondata = (error, chunk) => {
+      if (error) throw error
+      total += chunk.length
+      if (total > MAX_INFLATED_BYTES) {
+        file.terminate()
+        throw new Error("Too big")
+      }
+      list.push(chunk)
+    }
+    file.start()
+  }
+  unzip.push(bytes, true)
+  return Object.fromEntries(
+    Object.entries(chunks).map(([name, list]) => {
+      const out = new Uint8Array(list.reduce((sum, chunk) => sum + chunk.length, 0))
+      let at = 0
+      for (const chunk of list) {
+        out.set(chunk, at)
+        at += chunk.length
+      }
+      return [name, out]
+    }),
+  )
+}
+
+/** The first visible sheet in the order of `workbook.xml`, not the lowest `sheetN.xml` file name. */
+function firstSheet(files: Record<string, Uint8Array>, text: (name: string) => string): string | undefined {
+  const targets = new Map(
+    [...text("xl/_rels/workbook.xml.rels").matchAll(/<Relationship\s[^>]*>/g)].map((match) => [
+      /\bId="([^"]*)"/.exec(match[0])?.[1],
+      /\bTarget="([^"]*)"/.exec(match[0])?.[1],
+    ]),
+  )
+  for (const match of text("xl/workbook.xml").matchAll(/<sheet\s[^>]*>/g)) {
+    if (/\bstate="(hidden|veryHidden)"/.test(match[0])) continue
+    const target = targets.get(/\br:id="([^"]*)"/.exec(match[0])?.[1])
+    const name = target?.startsWith("/") ? target.slice(1) : target && `xl/${target}`
+    if (name && files[name]) return name
+  }
+  return Object.keys(files).find((name) => name.startsWith("xl/worksheets/"))
+}
+
 /**
- * The first sheet of an .xlsx file as rows of text: shared and inline strings, numbers, dates as YYYY-MM-DD and
- * merged cells (only their top left cell holds a value). Throws on anything that is not a workbook.
+ * The first visible sheet of an .xlsx file as rows of text: shared and inline strings, numbers, dates as YYYY-MM-DD and
+ * merged cells (only their top left cell holds a value). Throws on anything that is not a workbook or inflates too big.
  */
 export function parseXlsx(bytes: Uint8Array): string[][] {
   let files: Record<string, Uint8Array>
   try {
-    files = unzipSync(bytes, {
-      filter: (file) =>
-        file.originalSize <= MAX_PART_BYTES &&
-        (/^xl\/worksheets\/sheet\d+\.xml$/.test(file.name) ||
-          file.name === "xl/sharedStrings.xml" ||
-          file.name === "xl/styles.xml"),
-    })
+    files = unzipParts(bytes)
   } catch {
     throw new Error("Not a workbook")
   }
   const text = (name: string) => (files[name] ? new TextDecoder().decode(files[name]) : "")
-  const sheet = Object.keys(files)
-    .filter((name) => name.startsWith("xl/worksheets/"))
-    .sort((a, b) => Number(/(\d+)\.xml$/.exec(a)?.[1]) - Number(/(\d+)\.xml$/.exec(b)?.[1]))[0]
+  const sheet = firstSheet(files, text)
   if (!sheet) throw new Error("Not a workbook")
 
   const shared = [...text("xl/sharedStrings.xml").matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g)].map((m) =>
@@ -81,14 +131,14 @@ export function parseXlsx(bytes: Uint8Array): string[][] {
   )
   const dates = dateStyles(text("xl/styles.xml"))
   const rows: string[][] = []
-  for (const rowMatch of text(sheet).matchAll(/<row(?:\s[^>]*)?>([\s\S]*?)<\/row>/g)) {
+  for (const rowMatch of text(sheet).matchAll(/<row(\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/row>)/g)) {
     if (rows.length >= MAX_ROWS) break
-    const attrs = /<row\s[^>]*?\br="(\d+)"/.exec(rowMatch[0])
+    const attrs = /\br="(\d+)"/.exec(rowMatch[1] ?? "")
     const at = attrs ? Number(attrs[1]) - 1 : rows.length
     while (rows.length < at && rows.length < MAX_ROWS) rows.push([])
     const row: string[] = []
     let next = 0
-    for (const cellMatch of (rowMatch[1] ?? "").matchAll(/<c(\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+    for (const cellMatch of (rowMatch[2] ?? "").matchAll(/<c(\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/c>)/g)) {
       const attributes = cellMatch[1] ?? ""
       const ref = /\br="([A-Za-z]+\d*)"/.exec(attributes)?.[1]
       const index = ref ? column(ref) : next

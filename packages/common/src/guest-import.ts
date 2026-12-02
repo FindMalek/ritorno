@@ -138,7 +138,7 @@ export function guessImportColumns(
   return { mapping, unmatchedConsent }
 }
 
-/** A sheet ready for the column step: header names on top, and the line each row below them had in the file. */
+/** A sheet ready for the column step: header names on top, and the line of the file each row below them starts on. */
 export interface ImportTable {
   table: string[][]
   lines: number[]
@@ -146,12 +146,17 @@ export interface ImportTable {
 
 /**
  * PMS exports and hand made sheets start with a title, a date or a merged banner above the real header. The header is
- * the first of the top rows that is nearly as full as the fullest one; a blank header cell is named `Column N`.
+ * the first of the top rows that is nearly as full as the fullest one; a blank header cell is named by `columnName`.
+ * `lines` holds the physical line of each input row (default: its position), kept through the blank rows left out.
  */
-export function importTable(input: string[][]): ImportTable {
+export function importTable(
+  input: string[][],
+  columnName: (position: number) => string,
+  lines: number[] = input.map((_, index) => index + 1),
+): ImportTable {
   const filled = (row: string[]) => row.filter((cell) => cell.trim() !== "").length
   const rows = input
-    .map((cells, index) => ({ cells, line: index + 1, count: filled(cells) }))
+    .map((cells, index) => ({ cells, line: lines[index] ?? index + 1, count: filled(cells) }))
     .filter((row) => row.count)
   const top = rows.slice(0, 10).map((row) => row.count)
   const widest = Math.max(0, ...top)
@@ -161,6 +166,6 @@ export function importTable(input: string[][]): ImportTable {
   )
   const body = rows.slice(at + 1)
   const width = Math.max(0, ...rows.slice(at).map((row) => row.cells.length))
-  const header = Array.from({ length: width }, (_, index) => rows[at]?.cells[index]?.trim() || `Column ${index + 1}`)
+  const header = Array.from({ length: width }, (_, index) => rows[at]?.cells[index]?.trim() || columnName(index + 1))
   return { table: [header, ...body.map((row) => row.cells)], lines: body.map((row) => row.line) }
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { parseCsv, toCsv } from "@ritorno/common/csv"
+import { parseCsvLines, toCsv } from "@ritorno/common/csv"
 import {
   guessImportColumns,
   IMPORT_FIELDS,
@@ -191,12 +191,22 @@ export function GuestImport({ defaultLanguage }: { defaultLanguage: HotelLanguag
     const isExcel = /\.xlsx$/i.test(file.name)
     if (/\.xls$/i.test(file.name)) return setError(t("oldExcel"))
     let cells: string[][]
+    let physical: number[] | undefined
     try {
-      cells = isExcel ? parseXlsx(new Uint8Array(await file.arrayBuffer())) : parseCsv(await file.text())
+      if (isExcel) cells = parseXlsx(new Uint8Array(await file.arrayBuffer()))
+      else {
+        const csv = parseCsvLines(await file.text())
+        cells = csv.rows
+        physical = csv.lines
+      }
     } catch {
       return setError(t("unreadable"))
     }
-    const { table: parsed, lines: sheetLines } = importTable(cells)
+    const { table: parsed, lines: sheetLines } = importTable(
+      cells,
+      (position) => t("columnName", { n: position }),
+      physical,
+    )
     if (parsed.length < 2) return setError(t("empty"))
     if (parsed.length - 1 > GUEST_IMPORT_MAX_ROWS) return setError(t("tooMany", { rows: GUEST_IMPORT_MAX_ROWS }))
     const guess = guessImportColumns(parsed[0] ?? [], parsed.slice(1))

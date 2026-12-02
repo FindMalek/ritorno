@@ -874,6 +874,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
+      fflate:
+        specifier: 'catalog:'
+        version: 0.8.2
       jsqr:
         specifier: ^1.4.0
         version: 1.4.0

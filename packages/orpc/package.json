@@ -43,6 +43,7 @@
     "react": "catalog:"
   },
   "devDependencies": {
+    "fflate": "catalog:",
     "@ritorno/config": "workspace:*",
     "@types/bun": "catalog:",
     "@types/qrcode": "^1.5.6",
