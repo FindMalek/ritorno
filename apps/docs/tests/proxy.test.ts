@@ -26,7 +26,14 @@ describe("internal docs lock", () => {
 
   test("the staff guide, its markdown and its search stay open", () => {
     lock()
-    for (const path of ["/docs/guide", "/docs/guide/owner", "/docs/guide/owner.md", "/og/guide/owner", "/docs/search.json", "/llms.txt"]) {
+    for (const path of [
+      "/docs/guide",
+      "/docs/guide/owner",
+      "/docs/guide/owner.md",
+      "/og/guide/owner",
+      "/docs/search.json",
+      "/llms.txt",
+    ]) {
       const res = call(path)
       expect(res.status, path).toBe(200)
       expect(res.headers.get("x-robots-tag"), path).toBeNull()

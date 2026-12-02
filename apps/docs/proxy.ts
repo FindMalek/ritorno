@@ -21,7 +21,9 @@ const NOINDEX = { "X-Robots-Tag": "noindex, nofollow" }
 
 /** `/docs/guide/x` has an og image at `/og/guide/x`. */
 const isPublicPath = (pathname: string) =>
-  PUBLIC_PATHS.has(pathname) || isGuidePath(pathname) || isGuidePath(pathname.replace(/^\/og(?=\/guide(?:\/|$))/, "/docs"))
+  PUBLIC_PATHS.has(pathname) ||
+  isGuidePath(pathname) ||
+  isGuidePath(pathname.replace(/^\/og(?=\/guide(?:\/|$))/, "/docs"))
 
 function deny(status: 401 | 503): NextResponse {
   const headers: Record<string, string> = { ...NOINDEX, "Cache-Control": "no-store" }
@@ -37,7 +39,9 @@ export default function proxy(request: NextRequest) {
   const env = nextEnv()
   const { pathname } = request.nextUrl
   const locked = isLocked(env)
-  const internal = !locked || (!!env.DOCS_INTERNAL_PASSWORD && passwordMatches(request.headers.get("authorization"), env.DOCS_INTERNAL_PASSWORD))
+  const internal =
+    !locked ||
+    (!!env.DOCS_INTERNAL_PASSWORD && passwordMatches(request.headers.get("authorization"), env.DOCS_INTERNAL_PASSWORD))
 
   if (locked && !internal && pathname === "/") {
     return NextResponse.redirect(new URL("/docs/guide", request.nextUrl))
