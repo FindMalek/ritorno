@@ -95,9 +95,15 @@ export const hotelExportProcedure = protectedProcedure.use(requireHotelExport)
 
 type Permission = Parameters<(typeof hotelRoles)["owner"]["authorize"]>[0]
 
-/** Narrows a hotel procedure to roles that hold the permission, e.g. `hotelProcedure.use(can({ guest: ["export"] }))`. */
+/**
+ * Narrows a hotel procedure to roles that hold the permission, e.g. `hotelProcedure.use(can({ guest: ["export"] }))`.
+ * The app admin acts as an owner on any hotel but never reads its conversations: they belong to the hotel.
+ */
 export const can = (permission: Permission) =>
   o.$context<Context & { hotel: ActiveHotel }>().middleware(async ({ context, next }) => {
+    if (context.hotel.superAdmin && "conversation" in permission) {
+      throw new ORPCError("FORBIDDEN", { message: "Conversations are for the hotel team." })
+    }
     if (!hotelRoles[context.hotel.role].authorize(permission).success) {
       throw new ORPCError("FORBIDDEN", { message: "Your role can't do that." })
     }

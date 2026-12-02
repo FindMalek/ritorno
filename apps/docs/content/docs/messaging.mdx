@@ -122,6 +122,30 @@ It is written in the hotel's guest language (en, fr or ar), sent by email only w
 - `hotel_settings.weekly_digest` is on by default. The footer link and the `List-Unsubscribe` header open **Hotel** settings, **Weekly summary** (`/hotel?hotel=<id>#weekly-digest`), where an owner or manager turns it off. When that is not the hotel on screen, the page shows no settings: a member gets a button to switch to it, anyone else is told the link is for another hotel. The switch is per hotel, so it applies to all its owners.
 - `hotel_settings.last_digest_week` is claimed once the email is built and before sending, so a failure while building is tried again the next hour and a rerun or a second worker never sends a week twice. A retryable provider error (see below the automatic messages) releases the claim for the next hour, with the same Resend `Idempotency-Key` per owner. A week missed for the whole Monday is not sent later.
 
+## Conversation data model (inbox, in progress)
+
+The unified WhatsApp and email inbox ([#91](https://github.com/FindMalek/ritorno/issues/91)) stores what guests write back. This step is the schema, the routing function and the permissions only: nothing writes to it yet, the webhook still drops everything but STOP and scans. `messages` stays the send ledger; thread rows point at it with `message_id`. Every table has `hotel_id` and points at its parent with a composite key (`id`, `hotel_id`), so a row can never reference another hotel's conversation. Schema: `packages/db/src/schema/conversations.ts`.
+
+| Table | Holds |
+| --- | --- |
+| `whatsapp_numbers` | Meta phone number id, bound to a hotel or `hotel_id` null for the shared number |
+| `conversations` | one per person per hotel, both channels. `guest_id` null for a sender who is not a guest (no consent), found by `phone_e164` or `email` until they sign up |
+| `email_threads` | one per email subject inside a conversation, `root_message_id` for `In-Reply-To` |
+| `conversation_messages` | every message: channel, direction, kind, status, body, `provider_id` (unique, so a redelivery is stored once), `reply_to_id`, `message_id` (send ledger), `body_purge_at` |
+| `conversation_reactions` | at most one per side per message |
+| `conversation_media` | metadata only (kind, mime, size, dimensions, duration, transcript) and the `storage_key`; `expires_at` |
+| `media_deletions` | files to remove from storage. No foreign keys, so it outlives the media row, the guest and the hotel |
+| `unrouted_messages` | a message no hotel matched, kept 7 days, shown to no hotel. The one table without a hotel |
+| `push_subscriptions` | a staff member's Web Push subscription per hotel |
+
+**Retention:** text 12 months (`body_purge_at`, a job later sets `body` to null and keeps the row), media 90 days (`expires_at`), unrouted 7 days.
+
+**Routing** (`routeInboundWhatsApp`, `packages/orpc/src/lib/conversations.ts`): a number bound to a hotel always goes to it. On the shared number, first match wins: the message we sent that this one quotes, a signed scan code in the text, the single hotel that wrote to, scanned or heard from the sender in the last 30 days. A step with two hotels or none hands over to the next, otherwise the message is unrouted. Never a guess between hotels.
+
+**Permissions:** `conversation: read, reply, delete`. Staff read and reply, managers and owners also delete. The demo viewer stays read only through its GET-only rule. The app admin has no route to a hotel's conversations.
+
+**Export and delete:** `guests.export` and `guests.exportAll` carry `conversations`. Deleting a guest (or all guests) queues their media files in `media_deletions` in the same transaction, then the conversation, its messages, reactions and media go with the guest.
+
 ## Prepaid WhatsApp balance
 
 WhatsApp is paid per message, so each hotel has a prepaid balance in TND millimes (integers, 1 TND = 1000). `hotel_balance` holds the balance, `balance_ledger` is the append-only history (`top_up` and `refund` positive, `usage` negative, so the balance always equals the ledger sum). The super admin tops a hotel up on the admin hotel page (`admin.hotels.balance.topUp`, audited). The hotel sees balance, this month's usage and the latest movements on **Usage** (`/usage`, owners and managers), and a warning at the top of **Messages** under 5 TND.

@@ -1,6 +1,6 @@
 import { MESSAGE_CHANNELS } from "@ritorno/common/consent"
 import { MESSAGE_STATUSES, type MessagePreview } from "@ritorno/common/message"
-import { foreignKey, index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
+import { foreignKey, index, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core"
 import { guests } from "./guests"
 import { hotelLanguage } from "./hotels"
 
@@ -32,6 +32,8 @@ export const messages = pgTable(
   },
   (t) => [
     foreignKey({ columns: [t.guestId, t.hotelId], foreignColumns: [guests.id, guests.hotelId] }).onDelete("cascade"),
+    // Lets `conversation_messages` point at (message, hotel) together.
+    unique("messages_id_hotel_unique").on(t.id, t.hotelId),
     index("messages_hotel_created_idx").on(t.hotelId, t.createdAt),
     index("messages_guest_idx").on(t.guestId, t.createdAt),
     index("messages_provider_idx").on(t.providerId),

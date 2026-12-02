@@ -46,6 +46,7 @@ import { z } from "zod"
 import type { Context } from "../context"
 import { enqueueWelcome } from "../jobs"
 import { audit } from "../lib/audit"
+import { conversationsForExport, eraseGuestConversations } from "../lib/conversations"
 import { afterCursor, cursorAt, cursorPage } from "../lib/cursor"
 import { eraseFeedbackNotes, feedbackOfGuests } from "../lib/feedback-cases"
 import {
@@ -457,6 +458,7 @@ export const guestsRouter = {
         consentEvents: await eventsOf(context.db, hotelId, [input.id]),
         feedback: await feedbackOfGuests(context.db, hotelId, input.id),
         whatsappScans: await scansForExport(context.db, hotelId, input.id),
+        conversations: await conversationsForExport(context.db, hotelId, input.id),
       }
     }),
 
@@ -476,6 +478,7 @@ export const guestsRouter = {
       const events = await eventsOf(context.db, hotelId, null)
       const feedback = await feedbackOfGuests(context.db, hotelId, null)
       const whatsappScans = await scansForExport(context.db, hotelId, null)
+      const conversations = await conversationsForExport(context.db, hotelId, null)
       await audit(context, { action: "guest.export-all", metadata: { hotelId, count: all.length } })
       return {
         exportedAt: context.now(),
@@ -486,6 +489,7 @@ export const guestsRouter = {
         })),
         // Hotel wide, so numbers that wrote without signing up are in it too.
         whatsappScans,
+        conversations,
       }
     }),
 
@@ -545,6 +549,7 @@ export const guestsRouter = {
       const removed = await context.db.transaction(async (tx) => {
         await eraseFeedbackNotes(tx, hotelId, input.id)
         await eraseGuestScans(tx, hotelId, input.id)
+        await eraseGuestConversations(tx, hotelId, input.id)
         return tx.delete(guests).where(hotelGuest(hotelId, input.id)).returning({ id: guests.id })
       })
       if (!removed.length) throw notFound()
@@ -572,6 +577,7 @@ export const guestsRouter = {
         }
         await eraseFeedbackNotes(tx, hotelId, null)
         await eraseGuestScans(tx, hotelId, null)
+        await eraseGuestConversations(tx, hotelId, null)
         return tx.delete(guests).where(eq(guests.hotelId, hotelId)).returning({ id: guests.id })
       })
       await audit(context, { action: "guest.delete-all", metadata: { hotelId, count: deleted.length } })
