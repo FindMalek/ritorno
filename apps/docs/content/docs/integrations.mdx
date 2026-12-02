@@ -1,0 +1,94 @@
+---
+title: Hotel systems and integrations
+description: Which PMS and CRM systems hotels run, how guest data comes out of each, what it costs, and what we build first. Research from December 2026.
+---
+
+<Callout type="warn" title="Confidence">
+Field names below come from vendor documentation or help centres read in December 2026. Anything marked (not verified) could not be read from a public page. Which systems Tunisian hotels really run is largely **unconfirmed**: only Xlia has a source, and that source is the vendor. We never invented a column or an endpoint. The rule is to confirm on a real export from a pilot hotel before we build.
+</Callout>
+
+## What this means in short
+
+- Almost every system can give us a file. Only some give an API, and several of those gate it behind a partner deal.
+- One importer with auto-mapped columns covers all of them. Build that first, see [#434](https://github.com/FindMalek/ritorno/issues/434).
+- Booking sites hide guest email and phone. A booking export alone does not give us a contactable guest.
+- Consent is never in the file by default. We import contact data only with explicit consent, see [data rules](/docs/data-rules).
+
+## Effort score
+
+1 is a file the hotel already has and our importer reads. 3 is a documented API with self-serve keys. 5 is a partner contract or an unknown interface.
+
+## Tunisia and North Africa
+
+| System | Who uses it | Way out | Cost | Effort |
+|---|---|---|---|---|
+| Xlia (Arabsoft) | Vendor says 400 plus hotels in Tunisia, Algeria and Morocco (vendor claim). Modules: Front Office, Back Office, Mobile Housekeeping, Tablet Ordering | Unknown. No public export guide or API found. A two-way channel manager link to eRevMax exists, which is a connection for rates and bookings, not guest data | Not public | 3 to 5 (not verified) |
+| Local PMS and others | Not verified. No source names other Tunisian PMS in use | Ask each hotel | Unknown | Unknown |
+| Excel and paper | Our assumption for small hotels and tour operator rooming lists, not sourced | Excel or CSV upload, photo of a register is out of scope | None | 1 |
+| Booking.com extranet | Every hotel that sells online | XLS download from the bookings area. Email is a masked alias ending in `@guest.booking.com` or `@partner.booking.com`. Phone numbers are hidden by default | Free | 1, but little usable contact |
+| Expedia Partner Central | Same | The public docs describe an API to retrieve reservations, not a file export. Guest names, email and phone exist in the model but email can be missing. Column names of a download: not verified | Free | 2 to 5 |
+
+Xlia is the system to understand first because of its reach. Existing issues: [#93](https://github.com/FindMalek/ritorno/issues/93) (Xlia CSV mapping) and [#97](https://github.com/FindMalek/ritorno/issues/97) (PMS connector, Xlia first). The first step for both is a conversation with Arabsoft (+216 71 95 12 48, arabsoft@arabsoft.com.tn per their site) and with two hotels that run it, to see what Xlia prints or exports for a guest list.
+
+## International systems
+
+| System | Way out | Fields we read | Auth | Cost | Effort |
+|---|---|---|---|---|---|
+| Little Hotelier | Reservations CSV: My Apps, Front Desk, Reservations, Search, Download CSV. Trusted device needed. Max 365 days per export | `Guest first name`, `Guest last name`, `Guest e-mail`, address columns, `Check-in date`, `Check-out date`, `Requested newsletter` (no phone, removed for security) | Hotel login | Not public | 1 |
+| Mews | Reservation report: Reservations, Reservation report, Export to Excel. API: Connector API `customers/getAll` | Excel: `First name`, `Last name`, `Email`, `Telephone`, `Customer Nationality`, `Send marketing emails`. API: `FirstName`, `LastName`, `Email`, `HasOtaEmail`, `Phone`, `LanguageCode`, `NationalityCode`, `BirthDate`, and consent in `Options` such as `SendMarketingEmails` | API: `ClientToken` (partner) plus hotel `AccessToken` | Not public | 1 by Excel, 3 by API |
+| Cloudbeds | API `getGuestList` (v1.3). A report export also exists in Insights | `guestFirstName`, `guestLastName`, `guestEmail`, `guestPhone`, `guestCellPhone`, `guestCountry`, `guestNationality`, `guestOptIn`, `isAnonymized`, `isMerged` | `x-api-key` or OAuth2, scope `read:guest`. 10 requests per second | Not public | 3 |
+| RoomRaccoon | Excel export of booker and guest lists in the app. API is partner only: apply by email to connectivity@roomraccoon.com, key plus hotel id after approval | Excel columns not verified. API fields not verified | Partner key | Not public | 1 by Excel, 5 by API |
+| HotelRunner | REST API v2 for partner apps (`GET /reservations`) and a push webhook. Pages say names, email, phone and country are in the response | Exact names not verified | Token plus `hr_id`, access conditions not verified | Not public | 3 to 4 |
+| Oracle OPERA Cloud | Profile exports run by the hotel or its IT from the Miscellaneous, Export menu. Oracle Hospitality Integration Platform (OHIP) has a profile API behind a GraphQL endpoint and REST `getProfiles` | Not verified. Export columns are configured per hotel | OHIP needs an Oracle partner agreement | Not public, chain scale | 1 by hotel export, 5 by API |
+| Protel | Protel I/O is an open API platform following HTNG and OTA, with a partner marketplace | Not verified | Partner agreement | Not public | 5 |
+| Odoo | Contacts export to CSV or Excel. External API only on Custom plans, with an API key (Odoo 14 and later) | Model `res.partner`. Fields not verified from the page we read | API key or login | Plan dependent | 1 by file, 3 by API |
+| HubSpot | Contacts export. API v3 `POST /crm/v3/objects/contacts/batch/upsert`, 100 per batch | `email`, `firstname`, `lastname`, `phone`, `country` | Private app token or OAuth | Free tier exists | 1 by file, 2 by API |
+| Zoho CRM | API with 200 records per page, up to 100,000 with a page token | Module `Contacts`. Field names to fetch with the Fields Metadata API, not verified here | OAuth2, header `Authorization: Zoho-oauthtoken`, scope `ZohoCRM.modules.contacts.READ` | Plan dependent | 1 by file, 3 by API |
+| Google Sheets | Hotel keeps a sheet. API quota 300 reads per minute per project, 60 per user. Also reachable through Zapier, Make or Apps Script | Any columns the hotel chose | Google OAuth | Free | 1 as CSV download, 2 as webhook push |
+
+### Booking.com and Expedia in practice
+
+Booking.com gives out its guests only through a masked alias. A downloaded XLS has the booking, not a reachable guest, so the right flow is to capture the real email and phone at the front desk with the QR page. A Booking.com export is useful to build a list of guests to ask, never as a mailing list. Column headers of the extranet XLS: not verified (a third party importer expects `Book_nr, Book_date, Booker_name, Guest_names, Arrival, Departure, Status, Total, Commission` but that is their own format, not Booking.com's).
+
+## Fixtures
+
+Real headers read from vendor help pages are saved as test fixtures in `packages/orpc/src/tests/fixtures/pms-exports`:
+
+- `little-hotelier-reservations.csv` from the Little Hotelier help centre
+- `mews-reservation-report.csv`, the Reservations tab of the Mews Excel export (a subset of columns)
+
+No other fixture is saved because no public source lists the columns. Add one as soon as a pilot hotel gives us a real file with the guests removed.
+
+## Ranked build list
+
+| Rank | What | Issue | Why |
+|---|---|---|---|
+| 1 | Universal CSV and Excel importer with auto-mapped columns | [#434](https://github.com/FindMalek/ritorno/issues/434) | Works for every system above, including Excel and paper turned into a sheet. No vendor needed |
+| 2 | Known header presets | [#439](https://github.com/FindMalek/ritorno/issues/439) | Little Hotelier, Mews, Odoo, HubSpot and Zoho files map with no clicks |
+| 3 | Inbound webhook for Sheets, Zapier, Make | [#435](https://github.com/FindMalek/ritorno/issues/435) | One endpoint covers any tool that can send JSON |
+| 4 | Xlia: ask Arabsoft, then CSV mapping | [#93](https://github.com/FindMalek/ritorno/issues/93) | Biggest local reach, blocked by unknowns |
+| 5 | Cloudbeds guest sync | [#436](https://github.com/FindMalek/ritorno/issues/436) | Documented, self-serve key, but not confirmed in Tunisia |
+| 6 | Mews guest sync | [#437](https://github.com/FindMalek/ritorno/issues/437) | Good API, needs a partner token |
+| 7 | HotelRunner reservation pull | [#438](https://github.com/FindMalek/ritorno/issues/438) | Research first |
+| 8 | Xlia API connector | [#97](https://github.com/FindMalek/ritorno/issues/97) | Only if Arabsoft has an interface |
+
+OPERA, Protel and RoomRaccoon API work is not filed. Each needs a partner agreement and none of them is confirmed in our market. Their file exports go through the importer.
+
+Not planned: a Booking.com or Expedia connector. Guest contact is masked, so it brings little value, and the [capture first](/docs/decisions/capture-first) decision stands.
+
+## What we can promise on the first call
+
+1. **Bring any list.** If you can open your guests in Excel or save them as CSV, from any system, we load them in the first meeting. We map the columns for you and show which rows we could not use and why.
+2. **No system needed.** A hotel with no PMS, or one we cannot connect to, starts the same day with the QR page and the importer. We do not wait for a vendor.
+3. **Only guests who said yes.** We never message a guest without recorded consent, and we will not use the masked Booking.com or Expedia emails. You see how many of your guests we can actually reach before we send anything.
+
+Do not promise: a live link to Xlia, Opera or Protel, a Booking.com or Expedia guest sync, or a date for any of them.
+
+## Open questions
+
+Added to [what we could not confirm](/docs/not-confirmed):
+
+- What does Xlia export for a guest list, and does it have an API
+- Which PMS do the first pilot hotels really run
+- Exact columns of the Booking.com extranet XLS and of the Expedia Partner Central download
+- HotelRunner access conditions and field names
