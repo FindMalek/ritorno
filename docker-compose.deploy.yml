@@ -52,6 +52,7 @@ x-env: &env
 
 # Inlined into client code by `next build`, so web and dashboard get them as build args and as runtime env.
 x-next-public: &next-public
+  NEXT_PUBLIC_DEPLOY_ENV: ${DEPLOY_ENV:?}
   NEXT_PUBLIC_GLITCHTIP_DSN: ${NEXT_PUBLIC_GLITCHTIP_DSN:-}
   NEXT_PUBLIC_UMAMI_URL: ${NEXT_PUBLIC_UMAMI_URL:-}
   NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}

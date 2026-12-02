@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { scrubEvent } from "../sentry"
+import { scrubEvent } from "../scrub-event"
 
 test("an error report loses the query params and any phone or email before it leaves", () => {
   const event = scrubEvent({

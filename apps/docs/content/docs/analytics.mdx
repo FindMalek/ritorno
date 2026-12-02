@@ -11,5 +11,7 @@ The banner (`@ritorno/compliance/banner`) is a rounded card floating just above 
 
 | Key | What it is |
 | --- | --- |
-| `NEXT_PUBLIC_UMAMI_URL` | base url of your Umami, defaults to Umami cloud |
-| `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | website id, empty means no analytics |
+| `NEXT_PUBLIC_UMAMI_URL` | base url of your Umami, defaults to Umami cloud, so set it (`https://analytics.findmalek.engineer` on The Keep) or hits go to the wrong place |
+| `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | website id, empty means no analytics. Use one website per environment, so staging visits never count as production |
+
+Both are inlined at build time. To test it, follow [Check it works](/docs/observability#check-it-works).
