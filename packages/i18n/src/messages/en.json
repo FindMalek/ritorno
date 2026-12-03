@@ -351,11 +351,11 @@
     },
     "import": {
       "title": "Import guests",
-      "description": "Upload a CSV file from your reservation system or a spreadsheet.",
-      "fileHint": "Up to {rows} rows and {mb} MB. Columns can be separated by commas or semicolons.",
+      "description": "Upload a CSV or Excel file from your reservation system.",
+      "fileHint": "Up to {rows} rows and {mb} MB. CSV with commas or semicolons, or Excel (.xlsx).",
       "tooBig": "This file is too big.",
       "tooMany": "This file has more than {rows} rows. Split it and import it in parts.",
-      "empty": "No guests found in this file. The first row must be the column names.",
+      "empty": "No guests found in this file. The column names must be on the first filled row.",
       "rows": "{count, plural, one {# row found} other {# rows found}}",
       "mapTitle": "Match your columns",
       "none": "Not in my file",
@@ -387,7 +387,7 @@
         "map": "Match columns",
         "review": "Review"
       },
-      "choose": "Choose a CSV file or drop it here",
+      "choose": "Choose a CSV or Excel file or drop it here",
       "sample": "Download a sample file",
       "failed": "The import did not go through.",
       "tryAnother": "Try another file.",
@@ -438,7 +438,10 @@
       },
       "channelEmail": "email",
       "consentFor": "Consent: {channels}",
-      "consentNone": "No message consent"
+      "consentNone": "No message consent",
+      "oldExcel": "This is an old Excel file (.xls). Save it as .xlsx or CSV and try again.",
+      "unreadable": "We could not read this file. Save it as .xlsx or CSV and try again.",
+      "columnName": "Column {n}"
     },
     "detail": {
       "contact": "Contact",
