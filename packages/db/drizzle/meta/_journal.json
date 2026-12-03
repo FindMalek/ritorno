@@ -204,6 +204,20 @@
       "when": 1795777239439,
       "tag": "0032_tense_thundra",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796253479358,
+      "tag": "0033_freezing_whiplash",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796253480703,
+      "tag": "0034_perpetual_dazzler",
+      "breakpoints": true
     }
   ]
 }
