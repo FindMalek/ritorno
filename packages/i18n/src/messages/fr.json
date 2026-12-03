@@ -351,11 +351,11 @@
     },
     "import": {
       "title": "Importer des clients",
-      "description": "Importez un fichier CSV de votre logiciel de réservation ou d'un tableur.",
-      "fileHint": "Jusqu'à {rows} lignes et {mb} Mo. Les colonnes peuvent être séparées par des virgules ou des points-virgules.",
+      "description": "Importez un fichier CSV ou Excel de votre système de réservation.",
+      "fileHint": "Jusqu'à {rows} lignes et {mb} Mo. CSV avec virgules ou points-virgules, ou Excel (.xlsx).",
       "tooBig": "Ce fichier est trop gros.",
       "tooMany": "Ce fichier a plus de {rows} lignes. Découpez-le et importez-le en plusieurs fois.",
-      "empty": "Aucun client trouvé dans ce fichier. La première ligne doit contenir les noms des colonnes.",
+      "empty": "Aucun client trouvé dans ce fichier. Les noms de colonnes doivent être sur la première ligne remplie.",
       "rows": "{count, plural, one {# ligne trouvée} other {# lignes trouvées}}",
       "mapTitle": "Associez vos colonnes",
       "none": "Pas dans mon fichier",
@@ -387,7 +387,7 @@
         "map": "Colonnes",
         "review": "Vérification"
       },
-      "choose": "Choisissez un fichier CSV ou déposez-le ici",
+      "choose": "Choisissez un fichier CSV ou Excel ou déposez-le ici",
       "sample": "Télécharger un fichier exemple",
       "failed": "L'import n'a pas abouti.",
       "tryAnother": "Essayez un autre fichier.",
@@ -438,7 +438,10 @@
       },
       "channelEmail": "e-mail",
       "consentFor": "Accord : {channels}",
-      "consentNone": "Aucun accord de message"
+      "consentNone": "Aucun accord de message",
+      "oldExcel": "C'est un ancien fichier Excel (.xls). Enregistrez-le en .xlsx ou CSV et réessayez.",
+      "unreadable": "Nous n'avons pas pu lire ce fichier. Enregistrez-le en .xlsx ou CSV et réessayez.",
+      "columnName": "Colonne {n}"
     },
     "detail": {
       "contact": "Contact",
