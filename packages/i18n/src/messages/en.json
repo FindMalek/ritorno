@@ -1779,7 +1779,6 @@
     "preview": "Preview",
     "previewCapture": "What guests see",
     "previewInvite": "What the owner receives",
-    "created": "Hotel created, invitation sent.",
     "errors": {
       "name": "Enter the hotel name.",
       "slug": "Enter an address for the page.",
