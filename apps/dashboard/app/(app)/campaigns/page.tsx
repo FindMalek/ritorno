@@ -7,6 +7,7 @@ import Link from "next/link"
 import { getTranslations } from "next-intl/server"
 import { CampaignsForbidden } from "@/components/campaigns-forbidden"
 import { CampaignsList } from "@/components/campaigns-list"
+import { GuideLink } from "@/components/guide-link"
 import { PageHeader } from "@/components/page-header"
 import { call, getQueryClient, serverOrpc } from "@/lib/api"
 
@@ -28,7 +29,11 @@ export default async function CampaignsPage() {
     <>
       <PageHeader
         title={t("title")}
-        description={t("description")}
+        description={
+          <>
+            {t("description")} <GuideLink section="campaigns" />
+          </>
+        }
         action={
           <Button render={<Link href="/campaigns/new" />} nativeButton={false}>
             <PlusIcon data-icon="inline-start" />

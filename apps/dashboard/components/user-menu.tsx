@@ -12,9 +12,10 @@ import {
   DropdownMenuTrigger,
 } from "@ritorno/ui/components/dropdown-menu"
 import { SidebarMenuButton } from "@ritorno/ui/components/sidebar"
-import { ChevronsUpDownIcon, CircleUserIcon, LogOutIcon } from "lucide-react"
+import { ChevronsUpDownIcon, CircleHelpIcon, CircleUserIcon, LogOutIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { useGuideHref } from "@/components/guide-link"
 import { PreferencesMenu } from "@/components/preferences-menu"
 
 export interface Me {
@@ -43,6 +44,7 @@ export function UserMenu({ me }: { me: Me }) {
   const t = useTranslations("shell")
   const tNav = useTranslations("nav")
   const router = useRouter()
+  const guide = useGuideHref()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -65,6 +67,10 @@ export function UserMenu({ me }: { me: Me }) {
           <DropdownMenuItem className="min-h-11" onClick={() => router.push("/settings")}>
             <CircleUserIcon />
             {tNav("account")}
+          </DropdownMenuItem>
+          <DropdownMenuItem className="min-h-11" render={<a href={guide} target="_blank" rel="noreferrer" />}>
+            <CircleHelpIcon />
+            {t("help")}
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
