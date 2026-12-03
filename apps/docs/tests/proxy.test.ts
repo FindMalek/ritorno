@@ -42,6 +42,20 @@ describe("internal docs lock", () => {
     expect(call("/docs/guidebook").status).toBe(401)
   })
 
+  test("llms.mdx, og pitch and markdown rewrite stay locked", () => {
+    lock()
+    for (const path of ["/llms.mdx/pitch", "/og/pitch", "/docs/pitch"]) expect(call(path).status, path).toBe(401)
+    const md = (authorization?: string) =>
+      proxy(
+        new NextRequest("https://docs.test/docs/pitch", {
+          headers: { accept: "text/markdown", ...(authorization ? { authorization } : {}) },
+        }),
+      )
+    expect(md().status).toBe(401)
+    const res = md(basic("correct horse"))
+    expect(res.headers.get("x-middleware-rewrite")).toContain("/llms.mdx/pitch")
+  })
+
   test("a wrong password is refused and the right one lets the page through", () => {
     lock()
     expect(call("/docs/secrets", basic("wrong")).status).toBe(401)
