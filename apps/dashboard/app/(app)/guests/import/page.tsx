@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { GuestImport } from "@/components/guest-import"
 import { GuestsBreadcrumb } from "@/components/guests-breadcrumb"
+import { InboundWebhook } from "@/components/inbound-webhook"
 import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 
@@ -19,6 +20,11 @@ export default async function ImportGuestsPage() {
       />
       <div className="p-4 md:p-6">
         <GuestImport defaultLanguage={hotel.defaultLanguage} />
+        {role === "owner" && (
+          <div className="mt-8">
+            <InboundWebhook />
+          </div>
+        )}
       </div>
     </>
   )

@@ -6,6 +6,7 @@ import { SimpleCsrfProtectionHandlerPlugin } from "@orpc/server/plugins"
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4"
 import type { Auth } from "@ritorno/auth"
 import { appRouter, clientIp, createContext, RATE_LIMITS, type Services } from "@ritorno/orpc"
+import { handleInboundGuests } from "@ritorno/orpc/inbound"
 import { applyKapsoEvent, applyResendEvent, type KapsoPayload, type ResendEvent } from "@ritorno/orpc/messages"
 import { handleInboundWhatsApp, unsubscribeAll } from "@ritorno/orpc/unsubscribe"
 import { handleWhatsAppScan } from "@ritorno/orpc/whatsapp-scans"
@@ -30,6 +31,7 @@ type Interceptors = NonNullable<NonNullable<ConstructorParameters<typeof RPCHand
  *   /files/<key>  redirect to a short-lived url for an uploaded file
  *   /billing/webhook  Stripe or Polar events (signature checked)
  *   /unsubscribe/<token>  POST: one tap unsubscribe from a mail client's List-Unsubscribe header (RFC 8058)
+ *   /import/guests  POST: guests from Sheets, Zapier or Make, one hotel key in `Authorization: Bearer`, rate limited
  *   /resend/webhook  Resend delivery, bounce and complaint events (svix signature checked)
  *   /whatsapp/webhook  Kapso status events and inbound messages, STOP replies and QR scans included (signature header checked)
  *   /health       for Dokploy and uptime checks
@@ -88,6 +90,7 @@ export function createServer(services: Services & { auth: Auth }, opts: { public
       )
       return Response.json({ ok: done }, { status: done ? 200 : 404 })
     }
+    if (pathname === "/import/guests" && request.method === "POST") return handleInboundGuests(services, request)
     if (pathname === "/resend/webhook" && request.method === "POST") {
       const secret = services.config.webhookSecrets?.resend
       if (!secret) return Response.json({ message: "Resend webhooks are not configured." }, { status: 404 })
