@@ -178,7 +178,11 @@ test("the audit log filters by hotel, actor and dates, and pages", async () => {
   const me = await admin.client.me.get()
 
   const forHotel = await admin.client.admin.audit.list({ hotelId: hotel.id })
-  expect(forHotel.entries.map((e) => e.action).sort()).toEqual(["hotel.admin-update", "hotel.create", "hotel.invitation-create"])
+  expect(forHotel.entries.map((e) => e.action).sort()).toEqual([
+    "hotel.admin-update",
+    "hotel.create",
+    "hotel.invitation-create",
+  ])
   expect(forHotel.entries[0]).toMatchObject({ hotelName: "Dar Audit", actorEmail: "audit-admin@ritorno.test" })
 
   const byActor = await admin.client.admin.audit.list({ actorId: me.id, action: "hotel.create" })

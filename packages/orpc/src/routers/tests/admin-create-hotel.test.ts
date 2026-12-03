@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, expect, test } from "bun:test"
 import { LOGO_MAX_BYTES } from "@ritorno/common/hotel"
-import { auditLog, invitation, member, offers } from "@ritorno/db"
+import { auditLog, hotelSettings, invitation, member, offers, organization } from "@ritorno/db"
 import type { Storage } from "@ritorno/storage"
-import { eq } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 import { createTestApp, type TestApp } from "../../testing"
 
 const objects = new Map<string, { size: number; type: string }>()
@@ -109,4 +109,70 @@ test("a taken slug, a bad email, a bad logo and a non-admin are refused and leav
   await expect(owner.client.admin.hotels.logoSet({ id: made.hotel.id, key: "x" })).rejects.toMatchObject({
     code: "FORBIDDEN",
   })
+})
+
+test("a step that fails after the organization exists leaves nothing behind: slug free, no settings, invitation or audit row", async () => {
+  const admin = await app.signUp("rollback-admin@ritorno.test", { role: "admin" })
+  const input = { ...base, slug: "rolled-back", ownerEmail: "rollback-owner@dar.test" }
+  // Postgres refuses a NUL byte in text, so the offer insert fails after the hotel and its settings were made
+  await expect(
+    admin.client.admin.hotels.create({ ...input, firstOffer: { title: "a\u0000b", text: "", promoCode: "TEA" } }),
+  ).rejects.toThrow()
+
+  const { db } = app.services
+  expect(await db.select().from(organization).where(eq(organization.slug, "rolled-back"))).toHaveLength(0)
+  expect(await db.select().from(invitation).where(eq(invitation.email, "rollback-owner@dar.test"))).toHaveLength(0)
+  const orphans = await db
+    .select()
+    .from(hotelSettings)
+    .where(sql`${hotelSettings.organizationId} not in (select id from organization)`)
+  expect(orphans).toHaveLength(0)
+  const log = await db.select().from(auditLog)
+  expect(log.filter((row) => row.action === "hotel.create" && row.targetId === null)).toHaveLength(0)
+  expect(JSON.stringify(log)).not.toContain("rollback-owner")
+  expect((await admin.client.admin.hotels.slugAvailable({ slug: "rolled-back" })).available).toBe(true)
+  await expect(admin.client.admin.hotels.create(input)).resolves.toMatchObject({ hotel: { slug: "rolled-back" } })
+})
+
+test("two creates of one slug at once make one hotel and answer the other with CONFLICT", async () => {
+  const admin = await app.signUp("race-admin@ritorno.test", { role: "admin" })
+  const results = await Promise.allSettled([
+    admin.client.admin.hotels.create({ ...base, slug: "race-slug" }),
+    admin.client.admin.hotels.create({ ...base, slug: "race-slug", ownerEmail: "second@dar.test" }),
+  ])
+  expect(results.filter((row) => row.status === "fulfilled")).toHaveLength(1)
+  const failed = results.find((row) => row.status === "rejected") as PromiseRejectedResult
+  expect(failed.reason).toMatchObject({ code: "CONFLICT" })
+  expect(await app.services.db.select().from(organization).where(eq(organization.slug, "race-slug"))).toHaveLength(1)
+})
+
+test("emailed is false when the mail provider throws, and the hotel and its link still exist", async () => {
+  const admin = await app.signUp("mail-admin@ritorno.test", { role: "admin" })
+  const working = app.services.notification
+  app.services.notification = {
+    ...working,
+    send: async () => {
+      throw new Error("provider down for someone@dar.test")
+    },
+  }
+  try {
+    const created = await admin.client.admin.hotels.create({ ...base, slug: "mail-down" })
+    expect(created.invitation).toMatchObject({ emailed: false, url: expect.stringContaining("/accept-invitation/") })
+    const [row] = await app.services.db.select().from(invitation).where(eq(invitation.id, created.invitation.id))
+    expect(row?.status).toBe("pending")
+  } finally {
+    app.services.notification = working
+  }
+})
+
+test("logoSet refuses a file from another hotel's folder", async () => {
+  const admin = await app.signUp("folder-admin@ritorno.test", { role: "admin" })
+  const make = (slug: string) =>
+    admin.client.admin.hotels.create({ ...base, slug, logo: { type: "image/png", size: 10 } })
+  const [a, b] = [await make("folder-a"), await make("folder-b")]
+  objects.set(a.logoUpload!.key, { size: 10, type: "image/png" })
+  await expect(admin.client.admin.hotels.logoSet({ id: b.hotel.id, key: a.logoUpload!.key })).rejects.toMatchObject({
+    code: "FORBIDDEN",
+  })
+  expect((await admin.client.admin.hotels.list()).find((row) => row.id === b.hotel.id)?.logoKey).toBeNull()
 })

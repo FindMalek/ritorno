@@ -64,7 +64,7 @@ import { welcomeOffer } from "../lib/offers"
 import { activeMembership } from "../lib/org"
 import { shortCodes } from "../lib/short-links"
 import { adminProcedure, can, hotelProcedure, protectedProcedure } from "../procedures"
-import { inviteOwner } from "./hotel-invitations"
+import { insertOwnerInvite, sendOwnerInvite } from "./hotel-invitations"
 
 const hotelColumns = {
   id: organization.id,
@@ -548,9 +548,19 @@ export const adminHotelsRouter = {
         .where(eq(organization.slug, slug))
       if (taken) throw new ORPCError("CONFLICT", { message: "That slug is taken." })
       // better-auth needs a member to create from: the admin joins for a moment, the owner replaces them.
-      const created = await context.auth.api.createOrganization({ body: { name, slug, userId: context.user.id } })
+      const created = await context.auth.api
+        .createOrganization({ body: { name, slug, userId: context.user.id } })
+        .catch(async (error) => {
+          // two creates of the same slug can both pass the check above: the unique index decides
+          const [now] = await context.db
+            .select({ id: organization.id })
+            .from(organization)
+            .where(eq(organization.slug, slug))
+          if (now) throw new ORPCError("CONFLICT", { message: "That slug is taken." })
+          throw error
+        })
       if (!created) throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "The hotel could not be created." })
-      let invite: Awaited<ReturnType<typeof inviteOwner>>
+      let invite: Awaited<ReturnType<typeof insertOwnerInvite>>
       let offerId: string | null = null
       try {
         const patch = Object.fromEntries(Object.entries(branding).filter(([, value]) => value !== undefined))
@@ -564,7 +574,7 @@ export const adminHotelsRouter = {
             .returning({ id: offers.id })
           offerId = row!.id
         }
-        invite = await inviteOwner(context, created.id, ownerEmail.toLowerCase())
+        invite = await insertOwnerInvite(context, created.id, ownerEmail.toLowerCase())
         await context.db
           .delete(member)
           .where(and(eq(member.organizationId, created.id), eq(member.userId, context.user.id)))
@@ -573,11 +583,13 @@ export const adminHotelsRouter = {
         throw error
       }
       await audit(context, { action: "hotel.create", targetId: created.id, metadata: { hotelId: created.id } })
+      // the owner is only written to once nothing can fail and undo the hotel
+      const sent = await sendOwnerInvite(context, created.id, invite)
       const hotel = await loadHotel(context.db, created.id)
       return {
         hotel,
         capturePageUrl: captureUrl(context.config.webUrl, hotel.slug, "desk"),
-        invitation: invite,
+        invitation: sent,
         logoUpload: storage && logo ? logoUpload(storage, created.id, logo.type) : null,
         offerId,
       }

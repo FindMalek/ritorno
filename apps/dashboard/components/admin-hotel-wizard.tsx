@@ -8,7 +8,6 @@ import { orpc } from "@ritorno/orpc/react"
 import { Button } from "@ritorno/ui/components/button"
 import { InlineAlert } from "@ritorno/ui/components/inline-alert"
 import { StickyFormActions } from "@ritorno/ui/components/sticky-form-actions"
-import { useIsMobile } from "@ritorno/ui/hooks/use-mobile"
 import { cn } from "@ritorno/ui/lib/utils"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { ArrowLeftIcon, ArrowRightIcon, CheckCircle2Icon, CheckIcon, LoaderCircleIcon } from "lucide-react"
@@ -19,6 +18,7 @@ import { toast } from "sonner"
 import { AdminCaptureLink } from "@/components/admin-capture-link"
 import { AdminInput, AdminSelect, ColorInput, isHex } from "@/components/admin-fields"
 import { CapturePreview, InvitePreview } from "@/components/hotel-previews"
+import { PageHeader } from "@/components/page-header"
 import { slugOf, TIMEZONES } from "@/lib/admin"
 
 const STEPS = ["basics", "branding", "languages", "offer", "owner"] as const
@@ -76,7 +76,6 @@ interface Created {
 export function AdminHotelWizard() {
   const t = useTranslations("adminWizard")
   const tHotel = useTranslations("adminHotel")
-  const mobile = useIsMobile()
   const [step, setStep] = useState<Step>("basics")
   const [values, setValues] = useState<Values>(INITIAL)
   const [touched, setTouched] = useState<Partial<Record<keyof Errors, boolean>>>({})
@@ -85,6 +84,11 @@ export function AdminHotelWizard() {
   const [logoUrl, setLogoUrl] = useState<string | null>(null)
   const [logoError, setLogoError] = useState<string | null>(null)
   const [created, setCreated] = useState<Created | null>(null)
+  const [sending, setSending] = useState(false)
+  const [focusProblem, setFocusProblem] = useState(false)
+  const [focusStep, setFocusStep] = useState(false)
+  const form = useRef<HTMLFormElement>(null)
+  const stepTitle = useRef<HTMLHeadingElement>(null)
   const picker = useRef<HTMLInputElement>(null)
   const index = STEPS.indexOf(step)
   const set = <K extends keyof Values>(key: K, value: Values[K]) =>
@@ -103,6 +107,18 @@ export function AdminHotelWizard() {
     setLogoUrl(url)
     return () => URL.revokeObjectURL(url)
   }, [logo])
+
+  useEffect(() => {
+    if (!focusProblem) return
+    setFocusProblem(false)
+    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [focusProblem])
+
+  useEffect(() => {
+    if (!focusStep) return
+    setFocusStep(false)
+    stepTitle.current?.focus()
+  }, [focusStep])
 
   const availability = useQuery({
     ...orpc.admin.hotels.slugAvailable.queryOptions({ input: { slug: slugToCheck } }),
@@ -135,7 +151,7 @@ export function AdminHotelWizard() {
   const stepValid = (current: Step) =>
     stepFields[current].every((field) => !errors[field]) && !(current === "basics" && checking)
 
-  const uploadUrl = useMutation(orpc.admin.hotels.logoSet.mutationOptions())
+  const logoSet = useMutation(orpc.admin.hotels.logoSet.mutationOptions())
   const create = useMutation(
     orpc.admin.hotels.create.mutationOptions({
       onError: (error) => toast.error(errorMessage(error)),
@@ -143,6 +159,15 @@ export function AdminHotelWizard() {
   )
 
   async function send() {
+    setSending(true)
+    try {
+      await sendNow()
+    } finally {
+      setSending(false)
+    }
+  }
+
+  async function sendNow() {
     const title = values.offerTitle.trim()
     const result = await create.mutateAsync({
       name: values.name.trim(),
@@ -168,7 +193,7 @@ export function AdminHotelWizard() {
           body: logo,
         })
         if (!put.ok) throw new Error("upload failed")
-        await uploadUrl.mutateAsync({ id: result.hotel.id, key: result.logoUpload.key })
+        await logoSet.mutateAsync({ id: result.hotel.id, key: result.logoUpload.key })
       } catch {
         logoFailed = true
       }
@@ -188,15 +213,22 @@ export function AdminHotelWizard() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (create.isPending) return
+    if (sending) return
     // one screen on desktop checks every field, a phone one step at a time
+    const mobile = !window.matchMedia("(min-width: 768px)").matches
     const checked = mobile ? [step] : STEPS
     const bad = checked.find((item) => !stepValid(item))
     if (bad) {
       touchFields(checked.flatMap((item) => stepFields[item]))
-      return void setStep(bad)
+      setStep(bad)
+      setFocusProblem(true)
+      return
     }
-    if (mobile && step !== "owner") return setStep(STEPS[index + 1] ?? "owner")
+    if (mobile && step !== "owner") {
+      setStep(STEPS[index + 1] ?? "owner")
+      setFocusStep(true)
+      return
+    }
     void send().catch(() => undefined)
   }
 
@@ -223,285 +255,345 @@ export function AdminHotelWizard() {
       ? t("slugFree", { slug: values.slug })
       : t("slugHint")
 
-  if (created) return <HotelCreated created={created} onAnother={() => window.location.reload()} />
+  const another = () => {
+    setValues(INITIAL)
+    setTouched({})
+    setSlugToCheck("")
+    setLogo(null)
+    setLogoError(null)
+    setStep("basics")
+    setCreated(null)
+  }
+
+  if (created)
+    return (
+      <>
+        <PageHeader title={t("done.title")} description={t("done.description")} />
+        <div className="p-4 md:p-6">
+          <HotelCreated created={created} onAnother={another} />
+        </div>
+      </>
+    )
 
   const here = (item: Step) => (item === step ? undefined : "max-md:hidden")
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-12">
-      <div className="flex flex-col gap-6">
-        <nav aria-label={t("steps")} className="md:hidden">
-          <p className="text-muted-foreground text-sm" aria-live="polite">
-            {t("stepOf", { current: index + 1, total: STEPS.length })} · {t(`step.${step}.title`)}
-          </p>
-          <ol className="mt-2 flex gap-2">
-            {STEPS.map((item, position) => (
-              <li key={item} aria-current={item === step ? "step" : undefined} className="flex-1">
-                <span
-                  className={cn("block h-1 rounded-full", position <= index ? "bg-primary" : "bg-border")}
-                  aria-hidden
-                />
-                <span className="sr-only">{t(`step.${item}.title`)}</span>
-              </li>
-            ))}
-          </ol>
-        </nav>
-
-        <div className="flex max-w-xl flex-col gap-8 md:gap-10">
-          <section className={cn("flex flex-col gap-5", here("basics"))} aria-labelledby="wizard-basics">
-            <StepTitle id="wizard-basics" step="basics" />
-            <AdminInput
-              label={t("name")}
-              hint={t("nameHint")}
-              required
-              error={shown("name")}
-              value={values.name}
-              maxLength={80}
-              autoComplete="off"
-              enterKeyHint="next"
-              onBlur={blur("name")}
-              onChange={(event) => {
-                const name = event.target.value
-                setValues((current) => ({
-                  ...current,
-                  name,
-                  slug: current.slugTouched ? current.slug : slugOf(name),
-                }))
-              }}
-            />
-            <div className="flex flex-col gap-1.5">
-              <AdminInput
-                label={t("slug")}
-                hint={slugHint}
-                required
-                error={shown("slug")}
-                value={values.slug}
-                maxLength={60}
-                dir="ltr"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                enterKeyHint="next"
-                onBlur={blur("slug")}
-                onChange={(event) =>
-                  setValues((current) => ({ ...current, slug: event.target.value.toLowerCase(), slugTouched: true }))
-                }
-              />
-              <p className="flex items-center gap-1.5 text-muted-foreground text-xs" aria-live="polite">
-                {checking ? (
-                  <LoaderCircleIcon className="size-3.5 animate-spin" aria-hidden />
-                ) : SLUG.test(values.slug) && !taken && slugToCheck === values.slug ? (
-                  <CheckCircle2Icon className="size-3.5 text-success" aria-hidden />
-                ) : null}
-                <span dir="ltr" className="truncate">
-                  /h/{values.slug || "…"}
-                </span>
+    <>
+      <PageHeader title={t("title")} description={t("description")} />
+      <div className="p-4 md:p-6">
+        <form
+          ref={form}
+          onSubmit={submit}
+          noValidate
+          className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-12"
+        >
+          <div className="flex flex-col gap-6">
+            <nav aria-label={t("steps")} className="md:hidden">
+              <p className="text-muted-foreground text-sm" aria-live="polite">
+                {t("stepOf", { current: index + 1, total: STEPS.length })} · {t(`step.${step}.title`)}
               </p>
-            </div>
-          </section>
+              <ol className="mt-2 flex gap-2">
+                {STEPS.map((item, position) => (
+                  <li key={item} aria-current={item === step ? "step" : undefined} className="flex-1">
+                    <span
+                      className={cn("block h-1 rounded-full", position <= index ? "bg-primary" : "bg-border")}
+                      aria-hidden
+                    />
+                    <span className="sr-only">{t(`step.${item}.title`)}</span>
+                  </li>
+                ))}
+              </ol>
+            </nav>
 
-          <section className={cn("flex flex-col gap-5", here("branding"))} aria-labelledby="wizard-branding">
-            <StepTitle id="wizard-branding" step="branding" />
-            <AdminInput
-              label={t("displayName")}
-              hint={t("displayNameHint")}
-              value={values.displayName}
-              placeholder={values.name}
-              maxLength={80}
-              autoComplete="off"
-              onChange={(event) => set("displayName", event.target.value)}
-            />
-            <div className="flex flex-col gap-2">
-              <span className="font-medium text-sm">{t("logo")}</span>
-              <div className="flex items-center gap-4">
-                {logoUrl ? (
-                  // biome-ignore lint/performance/noImgElement: a local preview of the picked file
-                  <img src={logoUrl} alt="" className="size-16 shrink-0 rounded-lg border bg-card object-contain p-1" />
-                ) : (
-                  <span
-                    aria-hidden
-                    className="grid size-16 shrink-0 place-items-center rounded-lg border border-dashed bg-muted font-heading font-semibold text-muted-foreground text-xl"
-                  >
-                    {values.name.trim().slice(0, 1).toUpperCase() || "·"}
-                  </span>
-                )}
-                <div className="flex min-w-0 flex-col gap-2">
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="outline" onClick={() => picker.current?.click()}>
-                      {logo ? t("logoReplace") : t("logoUpload")}
-                    </Button>
-                    {logo ? (
-                      <Button type="button" variant="ghost" onClick={() => setLogo(null)}>
-                        {t("logoRemove")}
-                      </Button>
+            <div className="flex max-w-xl flex-col gap-8 md:gap-10">
+              <section className={cn("flex flex-col gap-5", here("basics"))} aria-labelledby="wizard-basics">
+                <StepTitle id="wizard-basics" step="basics" focusRef={step === "basics" ? stepTitle : undefined} />
+                <AdminInput
+                  label={t("name")}
+                  hint={t("nameHint")}
+                  required
+                  error={shown("name")}
+                  value={values.name}
+                  maxLength={80}
+                  autoComplete="off"
+                  enterKeyHint="next"
+                  onBlur={blur("name")}
+                  onChange={(event) => {
+                    const name = event.target.value
+                    setValues((current) => ({
+                      ...current,
+                      name,
+                      slug: current.slugTouched ? current.slug : slugOf(name),
+                    }))
+                  }}
+                />
+                <div className="flex flex-col gap-1.5">
+                  <AdminInput
+                    label={t("slug")}
+                    hint={slugHint}
+                    required
+                    error={shown("slug")}
+                    value={values.slug}
+                    maxLength={60}
+                    dir="ltr"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    enterKeyHint="next"
+                    onBlur={blur("slug")}
+                    onChange={(event) =>
+                      setValues((current) => ({
+                        ...current,
+                        slug: event.target.value.toLowerCase(),
+                        slugTouched: true,
+                      }))
+                    }
+                  />
+                  <p className="flex items-center gap-1.5 text-muted-foreground text-xs" aria-live="polite">
+                    {checking ? (
+                      <LoaderCircleIcon className="size-3.5 animate-spin" aria-hidden />
+                    ) : SLUG.test(values.slug) && !taken && slugToCheck === values.slug ? (
+                      <CheckCircle2Icon className="size-3.5 text-success" aria-hidden />
                     ) : null}
-                  </div>
-                  <p
-                    className={cn("text-sm", logoError ? "text-destructive" : "text-muted-foreground")}
-                    role={logoError ? "alert" : undefined}
-                  >
-                    {logoError ?? (logo ? logo.name : t("logoHint"))}
+                    <span dir="ltr" className="truncate">
+                      /h/{values.slug || "…"}
+                    </span>
                   </p>
                 </div>
-              </div>
-              <input
-                ref={picker}
-                type="file"
-                accept={Object.keys(LOGO_TYPES).join(",")}
-                className="sr-only"
-                tabIndex={-1}
-                aria-label={t("logoUpload")}
-                onChange={pickLogo}
-              />
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <ColorInput
-                label={t("primaryColor")}
-                value={values.primaryColor}
-                placeholder="#0a7c66"
-                error={shown("primaryColor")}
-                onChange={(value) => {
-                  set("primaryColor", value)
-                  blur("primaryColor")()
-                }}
-              />
-              <ColorInput
-                label={t("accentColor")}
-                value={values.accentColor}
-                placeholder="#f2b134"
-                error={shown("accentColor")}
-                onChange={(value) => {
-                  set("accentColor", value)
-                  blur("accentColor")()
-                }}
-              />
-            </div>
-          </section>
+              </section>
 
-          <section className={cn("flex flex-col gap-5", here("languages"))} aria-labelledby="wizard-languages">
-            <StepTitle id="wizard-languages" step="languages" />
-            <AdminSelect
-              label={t("language")}
-              hint={t("languageHint")}
-              value={values.language}
-              onValueChange={(value) => set("language", value)}
-              options={HOTEL_LANGUAGES.map((value) => ({ value, label: tHotel(`languages.${value}`) }))}
-            />
-            <AdminSelect
-              label={t("timezone")}
-              hint={t("timezoneHint")}
-              value={values.timezone}
-              onValueChange={(value) => set("timezone", value)}
-              options={TIMEZONES.map((value) => ({ value, label: value.replace("_", " ") }))}
-            />
-            <AdminInput
-              label={t("replyTo")}
-              hint={t("replyToHint")}
-              error={shown("replyTo")}
-              type="email"
-              inputMode="email"
-              autoComplete="off"
-              autoCapitalize="none"
-              dir="ltr"
-              value={values.replyTo}
-              onBlur={blur("replyTo")}
-              onChange={(event) => set("replyTo", event.target.value)}
-            />
-          </section>
-
-          <section className={cn("flex flex-col gap-5", here("offer"))} aria-labelledby="wizard-offer">
-            <StepTitle id="wizard-offer" step="offer" />
-            <AdminInput
-              label={t("offerTitle")}
-              hint={t("offerTitleHint")}
-              value={values.offerTitle}
-              maxLength={80}
-              autoComplete="off"
-              onChange={(event) => set("offerTitle", event.target.value)}
-            />
-            {values.offerTitle.trim() ? (
-              <>
-                <AdminInput
-                  label={t("offerText")}
-                  value={values.offerText}
-                  maxLength={400}
-                  autoComplete="off"
-                  onChange={(event) => set("offerText", event.target.value)}
+              <section className={cn("flex flex-col gap-5", here("branding"))} aria-labelledby="wizard-branding">
+                <StepTitle
+                  id="wizard-branding"
+                  step="branding"
+                  focusRef={step === "branding" ? stepTitle : undefined}
                 />
                 <AdminInput
-                  label={t("offerCode")}
-                  hint={t("offerCodeHint")}
-                  error={shown("offerCode")}
-                  value={values.offerCode}
-                  maxLength={24}
+                  label={t("displayName")}
+                  hint={t("displayNameHint")}
+                  value={values.displayName}
+                  placeholder={values.name}
+                  maxLength={80}
+                  autoComplete="off"
+                  onChange={(event) => set("displayName", event.target.value)}
+                />
+                <div className="flex flex-col gap-2">
+                  <span className="font-medium text-sm">{t("logo")}</span>
+                  <div className="flex items-center gap-4">
+                    {logoUrl ? (
+                      // biome-ignore lint/performance/noImgElement: a local preview of the picked file
+                      <img
+                        src={logoUrl}
+                        alt=""
+                        className="size-16 shrink-0 rounded-lg border bg-card object-contain p-1"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden
+                        className="grid size-16 shrink-0 place-items-center rounded-lg border border-dashed bg-muted font-heading font-semibold text-muted-foreground text-xl"
+                      >
+                        {values.name.trim().slice(0, 1).toUpperCase() || "·"}
+                      </span>
+                    )}
+                    <div className="flex min-w-0 flex-col gap-2">
+                      <div className="flex flex-wrap gap-2">
+                        <Button type="button" variant="outline" onClick={() => picker.current?.click()}>
+                          {logo ? t("logoReplace") : t("logoUpload")}
+                        </Button>
+                        {logo ? (
+                          <Button type="button" variant="ghost" onClick={() => setLogo(null)}>
+                            {t("logoRemove")}
+                          </Button>
+                        ) : null}
+                      </div>
+                      <p
+                        className={cn("text-sm", logoError ? "text-destructive" : "text-muted-foreground")}
+                        role={logoError ? "alert" : undefined}
+                      >
+                        {logoError ?? (logo ? logo.name : t("logoHint"))}
+                      </p>
+                    </div>
+                  </div>
+                  <input
+                    ref={picker}
+                    type="file"
+                    accept={Object.keys(LOGO_TYPES).join(",")}
+                    className="sr-only"
+                    tabIndex={-1}
+                    aria-label={t("logoUpload")}
+                    onChange={pickLogo}
+                  />
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <ColorInput
+                    label={t("primaryColor")}
+                    value={values.primaryColor}
+                    placeholder="#0a7c66"
+                    error={shown("primaryColor")}
+                    onChange={(value) => {
+                      set("primaryColor", value)
+                      blur("primaryColor")()
+                    }}
+                  />
+                  <ColorInput
+                    label={t("accentColor")}
+                    value={values.accentColor}
+                    placeholder="#f2b134"
+                    error={shown("accentColor")}
+                    onChange={(value) => {
+                      set("accentColor", value)
+                      blur("accentColor")()
+                    }}
+                  />
+                </div>
+              </section>
+
+              <section className={cn("flex flex-col gap-5", here("languages"))} aria-labelledby="wizard-languages">
+                <StepTitle
+                  id="wizard-languages"
+                  step="languages"
+                  focusRef={step === "languages" ? stepTitle : undefined}
+                />
+                <AdminSelect
+                  label={t("language")}
+                  hint={t("languageHint")}
+                  value={values.language}
+                  onValueChange={(value) => set("language", value)}
+                  options={HOTEL_LANGUAGES.map((value) => ({ value, label: tHotel(`languages.${value}`) }))}
+                />
+                <AdminSelect
+                  label={t("timezone")}
+                  hint={t("timezoneHint")}
+                  value={values.timezone}
+                  onValueChange={(value) => set("timezone", value)}
+                  options={TIMEZONES.map((value) => ({ value, label: value.replace("_", " ") }))}
+                />
+                <AdminInput
+                  label={t("replyTo")}
+                  hint={t("replyToHint")}
+                  error={shown("replyTo")}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="off"
+                  autoCapitalize="none"
                   dir="ltr"
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  onBlur={blur("offerCode")}
-                  onChange={(event) => set("offerCode", event.target.value.toUpperCase())}
+                  value={values.replyTo}
+                  onBlur={blur("replyTo")}
+                  onChange={(event) => set("replyTo", event.target.value)}
                 />
-              </>
-            ) : null}
-          </section>
+              </section>
 
-          <section className={cn("flex flex-col gap-5", here("owner"))} aria-labelledby="wizard-owner">
-            <StepTitle id="wizard-owner" step="owner" />
-            <AdminInput
-              label={t("ownerEmail")}
-              hint={t("ownerHint")}
-              required
-              error={shown("ownerEmail")}
-              type="email"
-              inputMode="email"
-              autoComplete="off"
-              autoCapitalize="none"
-              enterKeyHint="done"
-              dir="ltr"
-              value={values.ownerEmail}
-              onBlur={blur("ownerEmail")}
-              onChange={(event) => set("ownerEmail", event.target.value)}
-            />
-            <p className="text-pretty text-muted-foreground text-sm">{t("afterCreate")}</p>
-          </section>
-        </div>
+              <section className={cn("flex flex-col gap-5", here("offer"))} aria-labelledby="wizard-offer">
+                <StepTitle id="wizard-offer" step="offer" focusRef={step === "offer" ? stepTitle : undefined} />
+                <AdminInput
+                  label={t("offerTitle")}
+                  hint={t("offerTitleHint")}
+                  value={values.offerTitle}
+                  maxLength={80}
+                  autoComplete="off"
+                  onChange={(event) => set("offerTitle", event.target.value)}
+                />
+                {values.offerTitle.trim() ? (
+                  <>
+                    <AdminInput
+                      label={t("offerText")}
+                      value={values.offerText}
+                      maxLength={400}
+                      autoComplete="off"
+                      onChange={(event) => set("offerText", event.target.value)}
+                    />
+                    <AdminInput
+                      label={t("offerCode")}
+                      hint={t("offerCodeHint")}
+                      error={shown("offerCode")}
+                      value={values.offerCode}
+                      maxLength={24}
+                      dir="ltr"
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      onBlur={blur("offerCode")}
+                      onChange={(event) => set("offerCode", event.target.value.toUpperCase())}
+                    />
+                  </>
+                ) : null}
+              </section>
 
-        <StickyFormActions className="md:justify-start">
-          <Button type="submit" loading={create.isPending} disabled={create.isPending}>
-            {mobile && step !== "owner" ? t("next") : t("create")}
-            {mobile && step !== "owner" && <ArrowRightIcon data-icon="inline-end" className="rtl:rotate-180" />}
-          </Button>
-          {mobile && index > 0 && (
-            <Button type="button" variant="outline" onClick={() => setStep(STEPS[index - 1] ?? "basics")}>
-              <ArrowLeftIcon data-icon="inline-start" className="rtl:rotate-180" />
-              {t("back")}
-            </Button>
-          )}
-        </StickyFormActions>
+              <section className={cn("flex flex-col gap-5", here("owner"))} aria-labelledby="wizard-owner">
+                <StepTitle id="wizard-owner" step="owner" focusRef={step === "owner" ? stepTitle : undefined} />
+                <AdminInput
+                  label={t("ownerEmail")}
+                  hint={t("ownerHint")}
+                  required
+                  error={shown("ownerEmail")}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  enterKeyHint="done"
+                  dir="ltr"
+                  value={values.ownerEmail}
+                  onBlur={blur("ownerEmail")}
+                  onChange={(event) => set("ownerEmail", event.target.value)}
+                />
+                <p className="text-pretty text-muted-foreground text-sm">{t("afterCreate")}</p>
+              </section>
+            </div>
+
+            <StickyFormActions className="md:justify-start">
+              <Button
+                type="submit"
+                loading={sending}
+                disabled={sending}
+                className={cn(step !== "owner" && "max-md:hidden")}
+              >
+                {t("create")}
+              </Button>
+              {step !== "owner" && (
+                <Button type="submit" loading={sending} disabled={sending} className="md:hidden">
+                  {t("next")}
+                  <ArrowRightIcon data-icon="inline-end" className="rtl:rotate-180" />
+                </Button>
+              )}
+              {index > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="md:hidden"
+                  onClick={() => {
+                    setStep(STEPS[index - 1] ?? "basics")
+                    setFocusStep(true)
+                  }}
+                >
+                  <ArrowLeftIcon data-icon="inline-start" className="rtl:rotate-180" />
+                  {t("back")}
+                </Button>
+              )}
+            </StickyFormActions>
+          </div>
+
+          <aside
+            className={cn("lg:sticky lg:top-20 lg:self-start", step === "basics" && "max-lg:hidden")}
+            aria-label={t("preview")}
+          >
+            <p className="mb-3 text-center text-muted-foreground text-xs lg:text-start">
+              <span className={cn(step === "owner" && "max-md:hidden")}>{t("previewCapture")}</span>
+              {step === "owner" && <span className="md:hidden">{t("previewInvite")}</span>}
+            </p>
+            <CapturePreview look={look} className={cn(step === "owner" && "max-md:hidden")} />
+            {step === "owner" && <InvitePreview look={look} email={values.ownerEmail} className="md:hidden" />}
+          </aside>
+        </form>
       </div>
-
-      <aside
-        className={cn("lg:sticky lg:top-20 lg:self-start", step === "basics" && "max-lg:hidden")}
-        aria-label={t("preview")}
-      >
-        <p className="mb-3 text-center text-muted-foreground text-xs lg:text-start">
-          {step === "owner" && mobile ? t("previewInvite") : t("previewCapture")}
-        </p>
-        {step === "owner" && mobile ? (
-          <InvitePreview look={look} email={values.ownerEmail} />
-        ) : (
-          <CapturePreview look={look} />
-        )}
-      </aside>
-    </form>
+    </>
   )
 }
 
-function StepTitle({ id, step }: { id: string; step: Step }) {
+function StepTitle({ id, step, focusRef }: { id: string; step: Step; focusRef?: React.Ref<HTMLHeadingElement> }) {
   const t = useTranslations("adminWizard")
   return (
     <div className="flex flex-col gap-1">
-      <h2 id={id} className="text-h3">
+      <h2 id={id} ref={focusRef} tabIndex={-1} className="text-h3 outline-none">
         {t(`step.${step}.title`)}
       </h2>
       <p className="text-pretty text-muted-foreground">{t(`step.${step}.description`)}</p>
@@ -516,14 +608,6 @@ function HotelCreated({ created, onAnother }: { created: Created; onAnother: () 
   )
   return (
     <div className="flex max-w-xl flex-col gap-6" role="status">
-      <div className="flex flex-col gap-1">
-        <h2 className="flex items-center gap-2 text-h3">
-          <CheckCircle2Icon className="size-6 shrink-0 text-success" aria-hidden />
-          {t("done.title")}
-        </h2>
-        <p className="text-pretty text-muted-foreground">{t("done.description")}</p>
-      </div>
-
       <section className="flex flex-col gap-2" aria-labelledby="done-qr">
         <h3 id="done-qr" className="font-medium">
           {t("done.qrTitle")}
