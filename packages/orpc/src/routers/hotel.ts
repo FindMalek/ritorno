@@ -11,6 +11,7 @@ import {
   CAPTURE_SOURCES,
   captureStatSchema,
   hotelAdminUpdateSchema,
+  hotelCreatedSchema,
   hotelCreateSchema,
   hotelSchema,
   hotelUpdateSchema,
@@ -33,6 +34,7 @@ import {
   invitation,
   member,
   messages,
+  offers,
   organization,
   user,
 } from "@ritorno/db"
@@ -62,6 +64,7 @@ import { welcomeOffer } from "../lib/offers"
 import { activeMembership } from "../lib/org"
 import { shortCodes } from "../lib/short-links"
 import { adminProcedure, can, hotelProcedure, protectedProcedure } from "../procedures"
+import { inviteOwner } from "./hotel-invitations"
 
 const hotelColumns = {
   id: organization.id,
@@ -278,6 +281,30 @@ const requireStorage = (context: Context) => {
   return context.storage
 }
 
+async function applyLogo(context: Context, hotelId: string, key: string) {
+  const storage = requireStorage(context)
+  const folder = hotelPublicPrefix(storage, hotelId)
+  if (!key.startsWith(folder) || key.slice(folder.length).includes("/")) {
+    throw new ORPCError("FORBIDDEN", { message: "That file is not in your hotel's folder." })
+  }
+  const file = await storage.stat(key)
+  if (!file) throw new ORPCError("NOT_FOUND", { message: "Upload the file first." })
+  if (!LOGO_TYPES[file.type] || file.size > LOGO_MAX_BYTES) {
+    await storage.remove(key)
+    throw new ORPCError("UNPROCESSABLE_CONTENT", { message: "Use a PNG, JPEG or WebP logo of 1 MB at most." })
+  }
+  const { logoKey: previous } = await loadHotel(context.db, hotelId)
+  await context.db.update(hotelSettings).set({ logoKey: key }).where(eq(hotelSettings.organizationId, hotelId))
+  if (previous && previous !== key && previous.startsWith(folder)) await storage.remove(previous)
+  await audit(context, { action: "hotel.logo-set", targetId: hotelId, metadata: { hotelId } })
+  return loadHotel(context.db, hotelId)
+}
+
+const logoUpload = (storage: NonNullable<Context["storage"]>, hotelId: string, type: string) => {
+  const key = `${hotelPublicPrefix(storage, hotelId)}logo-${crypto.randomUUID()}.${LOGO_TYPES[type]}`
+  return { key, url: storage.presignPut(key, type), headers: { "content-type": type } }
+}
+
 export const hotelLogoRouter = {
   uploadUrl: hotelProcedure
     .use(can({ organization: ["update"] }))
@@ -289,39 +316,14 @@ export const hotelLogoRouter = {
     })
     .input(logoUploadInputSchema)
     .output(logoUploadSchema)
-    .handler(({ context, input }) => {
-      const storage = requireStorage(context)
-      const key = `${hotelPublicPrefix(storage, context.hotel.hotelId)}logo-${crypto.randomUUID()}.${LOGO_TYPES[input.type]}`
-      return { key, url: storage.presignPut(key, input.type), headers: { "content-type": input.type } }
-    }),
+    .handler(({ context, input }) => logoUpload(requireStorage(context), context.hotel.hotelId, input.type)),
 
   set: hotelProcedure
     .use(can({ organization: ["update"] }))
     .route({ method: "PUT", path: "/hotel/logo", summary: "Use an uploaded file as the logo", tags: ["hotel"] })
     .input(z.object({ key: z.string().max(300) }))
     .output(hotelSchema)
-    .handler(async ({ context, input }) => {
-      const storage = requireStorage(context)
-      const { hotelId } = context.hotel
-      const folder = hotelPublicPrefix(storage, hotelId)
-      if (!input.key.startsWith(folder) || input.key.slice(folder.length).includes("/")) {
-        throw new ORPCError("FORBIDDEN", { message: "That file is not in your hotel's folder." })
-      }
-      const file = await storage.stat(input.key)
-      if (!file) throw new ORPCError("NOT_FOUND", { message: "Upload the file first." })
-      if (!LOGO_TYPES[file.type] || file.size > LOGO_MAX_BYTES) {
-        await storage.remove(input.key)
-        throw new ORPCError("UNPROCESSABLE_CONTENT", { message: "Use a PNG, JPEG or WebP logo of 1 MB at most." })
-      }
-      const { logoKey: previous } = await loadHotel(context.db, hotelId)
-      await context.db
-        .update(hotelSettings)
-        .set({ logoKey: input.key })
-        .where(eq(hotelSettings.organizationId, hotelId))
-      if (previous && previous !== input.key && previous.startsWith(folder)) await storage.remove(previous)
-      await audit(context, { action: "hotel.logo-set", targetId: hotelId })
-      return loadHotel(context.db, hotelId)
-    }),
+    .handler(({ context, input }) => applyLogo(context, context.hotel.hotelId, input.key)),
 
   remove: hotelProcedure
     .use(can({ organization: ["update"] }))
@@ -536,36 +538,61 @@ export const adminHotelsRouter = {
       tags: ["admin"],
     })
     .input(hotelCreateSchema)
-    .output(hotelSchema)
+    .output(hotelCreatedSchema)
     .handler(async ({ context, input }) => {
-      const { ownerEmail, name, slug, ...branding } = input
+      const { ownerEmail, name, slug, logo, firstOffer, ...branding } = input
+      const storage = logo ? requireStorage(context) : null
       const [taken] = await context.db
         .select({ id: organization.id })
         .from(organization)
         .where(eq(organization.slug, slug))
       if (taken) throw new ORPCError("CONFLICT", { message: "That slug is taken." })
-      // better-auth needs a member to invite from: the admin joins for a moment, the owner replaces them.
+      // better-auth needs a member to create from: the admin joins for a moment, the owner replaces them.
       const created = await context.auth.api.createOrganization({ body: { name, slug, userId: context.user.id } })
       if (!created) throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "The hotel could not be created." })
+      let invite: Awaited<ReturnType<typeof inviteOwner>>
+      let offerId: string | null = null
       try {
-        await context.auth.api.createInvitation({
-          body: { email: ownerEmail.toLowerCase(), role: "owner", organizationId: created.id },
-          headers: context.headers,
-        })
-        await context.db
-          .delete(member)
-          .where(and(eq(member.organizationId, created.id), eq(member.userId, context.user.id)))
         const patch = Object.fromEntries(Object.entries(branding).filter(([, value]) => value !== undefined))
         if (Object.keys(patch).length) {
           await context.db.update(hotelSettings).set(patch).where(eq(hotelSettings.organizationId, created.id))
         }
+        if (firstOffer) {
+          const [row] = await context.db
+            .insert(offers)
+            .values({ ...firstOffer, trigger: "welcome", validFrom: context.now(), hotelId: created.id })
+            .returning({ id: offers.id })
+          offerId = row!.id
+        }
+        invite = await inviteOwner(context, created.id, ownerEmail.toLowerCase())
+        await context.db
+          .delete(member)
+          .where(and(eq(member.organizationId, created.id), eq(member.userId, context.user.id)))
       } catch (error) {
         await context.db.delete(organization).where(eq(organization.id, created.id))
         throw error
       }
-      await audit(context, { action: "hotel.create", targetId: created.id })
-      return loadHotel(context.db, created.id)
+      await audit(context, { action: "hotel.create", targetId: created.id, metadata: { hotelId: created.id } })
+      const hotel = await loadHotel(context.db, created.id)
+      return {
+        hotel,
+        capturePageUrl: captureUrl(context.config.webUrl, hotel.slug, "desk"),
+        invitation: invite,
+        logoUpload: storage && logo ? logoUpload(storage, created.id, logo.type) : null,
+        offerId,
+      }
     }),
+
+  logoSet: adminProcedure
+    .route({
+      method: "PUT",
+      path: "/admin/hotels/{id}/logo",
+      summary: "Use an uploaded file as a new hotel's logo",
+      tags: ["admin"],
+    })
+    .input(z.object({ id: z.string(), key: z.string().max(300) }))
+    .output(hotelSchema)
+    .handler(({ context, input }) => applyLogo(context, input.id, input.key)),
 
   update: adminProcedure
     .route({ method: "PATCH", path: "/admin/hotels/{id}", summary: "Update any hotel", tags: ["admin"] })

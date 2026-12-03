@@ -25,7 +25,7 @@ test("the app admin creates a hotel with branding and invites the owner, who joi
     app.services.auth.api.createOrganization({ body: { name: "Self", slug: "self" }, headers: owner.headers }),
   ).rejects.toThrow()
 
-  const hotel = await admin.client.admin.hotels.create(input)
+  const { hotel } = await admin.client.admin.hotels.create(input)
   expect(hotel).toMatchObject({
     displayName: "Hotel Medina",
     primaryColor: "#0a7c66",
@@ -129,7 +129,7 @@ test("the app admin naming another hotel gets that one from `mine`, a member nam
 test("admin hotel detail has the numbers and people, the slug check and the funnel follow, delete needs the slug", async () => {
   const admin = await app.signUp("detail-admin@ritorno.test", { role: "admin" })
   const owner = await app.signUp("detail-owner@ritorno.test")
-  const hotel = await admin.client.admin.hotels.create({
+  const { hotel } = await admin.client.admin.hotels.create({
     name: "Dar Detail",
     slug: "dar-detail",
     ownerEmail: "detail-owner@ritorno.test",
@@ -169,7 +169,7 @@ test("admin hotel detail has the numbers and people, the slug check and the funn
 
 test("the audit log filters by hotel, actor and dates, and pages", async () => {
   const admin = await app.signUp("audit-admin@ritorno.test", { role: "admin" })
-  const hotel = await admin.client.admin.hotels.create({
+  const { hotel } = await admin.client.admin.hotels.create({
     name: "Dar Audit",
     slug: "dar-audit",
     ownerEmail: "audit-owner@ritorno.test",
@@ -178,7 +178,7 @@ test("the audit log filters by hotel, actor and dates, and pages", async () => {
   const me = await admin.client.me.get()
 
   const forHotel = await admin.client.admin.audit.list({ hotelId: hotel.id })
-  expect(forHotel.entries.map((e) => e.action).sort()).toEqual(["hotel.admin-update", "hotel.create"])
+  expect(forHotel.entries.map((e) => e.action).sort()).toEqual(["hotel.admin-update", "hotel.create", "hotel.invitation-create"])
   expect(forHotel.entries[0]).toMatchObject({ hotelName: "Dar Audit", actorEmail: "audit-admin@ritorno.test" })
 
   const byActor = await admin.client.admin.audit.list({ actorId: me.id, action: "hotel.create" })

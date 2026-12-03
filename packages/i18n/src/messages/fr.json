@@ -1731,7 +1731,7 @@
   },
   "adminWizard": {
     "title": "Nouvel hôtel",
-    "description": "Quatre petites étapes. Le propriétaire reçoit une invitation par e-mail à la fin.",
+    "description": "Remplissez tout une fois. Le propriétaire reçoit une invitation par e-mail à la fin.",
     "steps": "Étapes",
     "stepOf": "Étape {current} sur {total}",
     "step": {
@@ -1746,6 +1746,10 @@
       "languages": {
         "title": "Langue et heure",
         "description": "Utilisés pour la page d'inscription, les messages et les dates."
+      },
+      "offer": {
+        "title": "Première offre",
+        "description": "Facultatif. Un cadeau de bienvenue que les clients voient juste après l'inscription. Ignorez-le et ajoutez-en un plus tard."
       },
       "owner": {
         "title": "Propriétaire",
@@ -1762,7 +1766,6 @@
     "displayNameHint": "Laissez vide pour utiliser le nom de l'hôtel.",
     "primaryColor": "Couleur principale",
     "accentColor": "Couleur d'accent",
-    "logoLater": "Le logo s'ajoute une fois l'hôtel créé, depuis sa section identité.",
     "language": "Langue par défaut",
     "languageHint": "La page d'inscription s'ouvre dans cette langue. Les clients peuvent en changer.",
     "timezone": "Fuseau horaire",
@@ -1783,7 +1786,38 @@
       "slugFormat": "Utilisez des minuscules, des chiffres et des tirets simples.",
       "slugTaken": "Cette adresse est déjà utilisée. Essayez-en une autre.",
       "color": "Utilisez une couleur hexadécimale comme #0a7c66.",
-      "email": "Saisissez une adresse e-mail valide."
+      "email": "Saisissez une adresse e-mail valide.",
+      "logo": "Utilisez un fichier PNG, JPEG ou WebP de 1 Mo au maximum.",
+      "offerCode": "Utilisez 3 à 24 lettres, chiffres ou tirets."
+    },
+    "logo": "Logo",
+    "logoUpload": "Choisir un logo",
+    "logoReplace": "Remplacer",
+    "logoRemove": "Retirer",
+    "logoHint": "PNG, JPEG ou WebP, 1 Mo au maximum.",
+    "replyTo": "E-mail de réponse",
+    "replyToHint": "Facultatif. Les clients qui répondent à un message écrivent ici.",
+    "offerTitle": "Titre de l'offre",
+    "offerTitleHint": "Par exemple un thé à la menthe offert. Laissez vide pour aucune offre pour l'instant.",
+    "offerText": "Détails (facultatif)",
+    "offerCode": "Code promo",
+    "offerCodeHint": "3 à 24 lettres, chiffres ou tirets. Le personnel le lit à l'utilisation.",
+    "done": {
+      "title": "Hôtel créé",
+      "description": "Il est prêt. Voici ce qu'il faut partager et faire ensuite.",
+      "qrTitle": "Page client et lien du QR",
+      "qrHint": "Le lien derrière les QR codes. Imprimez-les depuis la page QR codes de l'hôtel.",
+      "inviteTitle": "Invitation du propriétaire",
+      "inviteSent": "L'e-mail d'invitation est parti. Il est valable 48 heures.",
+      "inviteNotSent": "Aucun e-mail n'est parti. Envoyez le lien ci-dessous au propriétaire à la main.",
+      "inviteHint": "Le propriétaire ouvre ce lien, crée un compte et rejoint l'hôtel.",
+      "logoFailed": "Le logo n'a pas pu être enregistré. Ajoutez-le de nouveau depuis la section identité de l'hôtel.",
+      "nextTitle": "Prochaines étapes",
+      "nextOffer": "Ajoutez une offre de bienvenue depuis la page Offres de l'hôtel.",
+      "nextPrint": "Imprimez les QR codes et placez-les dans les chambres et à la réception.",
+      "nextTest": "Scannez un code avec un téléphone et inscrivez-vous comme client test.",
+      "open": "Ouvrir l'hôtel",
+      "another": "Créer un autre hôtel"
     }
   },
   "adminOverview": {
