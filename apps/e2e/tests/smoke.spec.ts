@@ -32,7 +32,7 @@ test("an invited owner signs up, signs out, signs in, then asks for a password r
     data: { name: `E2E ${run}`, slug: `e2e-${run}`, ownerEmail: email },
   })
   expect(invited.status()).toBe(200)
-  const hotel = await request.get(`${URLS.api}/v1/admin/hotels/${(await invited.json()).id}`, {
+  const hotel = await request.get(`${URLS.api}/v1/admin/hotels/${(await invited.json()).hotel.id}`, {
     headers: { "x-csrf-token": "orpc" },
   })
   const invitationId: string = (await hotel.json()).invitations[0].id
