@@ -96,7 +96,7 @@ async function HotelHome({
       id: "name",
       header: t("name"),
       cell: (guest) => (
-        <Link href={`/guests/${guest.id}`} className="font-medium underline-offset-4 hover:underline">
+        <Link href={`/guests/${guest.id}`} className="touch-slop font-medium underline-offset-4 hover:underline">
           {guest.name}
         </Link>
       ),
