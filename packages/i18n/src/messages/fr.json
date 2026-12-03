@@ -864,6 +864,25 @@
       "unknownHint": "Votre compte n’en fait pas partie. Connectez-vous avec le compte qui a reçu l’e-mail."
     }
   },
+  "inboundWebhook": {
+    "title": "Envoyer des clients depuis une feuille ou Zapier",
+    "description": "Une clé secrète permet à Google Sheets, Zapier ou Make d’ajouter des clients à cet hôtel sans fichier. Un client déjà présent est fusionné par téléphone, jamais en double.",
+    "url": "Adresse",
+    "key": "Clé",
+    "copied": "Copié.",
+    "shownOnce": "Copiez cette clé maintenant. Elle n’est affichée qu’une fois et nous n’en gardons aucune copie lisible.",
+    "created": "Une clé existe, créée le {date}. Impossible de l’afficher à nouveau : créez-en une nouvelle si vous l’avez perdue.",
+    "none": "Pas encore de clé. Créez-en une pour commencer.",
+    "create": "Créer une clé",
+    "rotate": "Créer une nouvelle clé",
+    "revoke": "Révoquer",
+    "cancel": "Annuler",
+    "rotateTitle": "Remplacer la clé ?",
+    "rotateText": "L’ancienne clé cesse de fonctionner immédiatement. Mettez-la à jour dans chaque feuille ou Zap qui l’utilise.",
+    "revokeTitle": "Révoquer la clé ?",
+    "revokeText": "Tout ce qui envoie des clients avec cette clé sera refusé jusqu’à la création d’une nouvelle.",
+    "revoked": "Clé révoquée."
+  },
   "managerAlerts": {
     "title": "E-mail",
     "description": "Les alertes sont envoyées à votre adresse de réponse, ou à un propriétaire si aucune n'est définie.",
@@ -1918,6 +1937,8 @@
         "export-all": "Export de tous les clients",
         "export": "Export d'un client",
         "import": "Import de clients",
+        "inbound-key-revoke": "Clé du webhook clients révoquée",
+        "inbound-key-rotate": "Clé du webhook clients créée ou renouvelée",
         "phone-change": "Numéro de téléphone d’un client modifié"
       },
       "hotel": {

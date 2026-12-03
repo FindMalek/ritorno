@@ -38,6 +38,9 @@ export const RATE_LIMITS = {
   welcomeHotel: { limit: 60, windowMs: 60 * 60_000 },
   scanPhone: { limit: 5, windowMs: 24 * 60 * 60_000 },
   scanMessage: { limit: 1, windowMs: 24 * 60 * 60_000 },
+  // Inbound guests from a sheet or Zapier: the ip cap slows key guessing, the hotel cap fits a bulk push of a full sheet.
+  inboundIp: { limit: 60, windowMs: 60_000 },
+  inboundHotel: { limit: 120, windowMs: 60_000 },
   scanHotel: { limit: 100, windowMs: 60 * 60_000 },
 } satisfies Record<string, RateLimitRule>
 

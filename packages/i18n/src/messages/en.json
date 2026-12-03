@@ -864,6 +864,25 @@
       "unknownHint": "Your account does not belong to it. Sign in with the account that received the email."
     }
   },
+  "inboundWebhook": {
+    "title": "Send guests from a sheet or Zapier",
+    "description": "A secret key lets Google Sheets, Zapier or Make add guests to this hotel without a file. Guests who are already here are merged by phone, never duplicated.",
+    "url": "Address",
+    "key": "Key",
+    "copied": "Copied.",
+    "shownOnce": "Copy this key now. It is shown only once and we keep no readable copy.",
+    "created": "A key exists, made on {date}. We cannot show it again: make a new one if you lost it.",
+    "none": "No key yet. Make one to start.",
+    "create": "Make a key",
+    "rotate": "Make a new key",
+    "revoke": "Revoke",
+    "cancel": "Cancel",
+    "rotateTitle": "Replace the key?",
+    "rotateText": "The old key stops working at once. Update it in every sheet or Zap that uses it.",
+    "revokeTitle": "Revoke the key?",
+    "revokeText": "Anything that sends guests with this key will be refused until you make a new one.",
+    "revoked": "Key revoked."
+  },
   "managerAlerts": {
     "title": "Email",
     "description": "Alerts are emailed to your reply-to address, or to an owner when none is set.",
@@ -1918,6 +1937,8 @@
         "export-all": "Exported all guests",
         "export": "Exported a guest",
         "import": "Imported guests",
+        "inbound-key-revoke": "Revoked the guest webhook key",
+        "inbound-key-rotate": "Created or rotated the guest webhook key",
         "phone-change": "Changed a guest's phone number"
       },
       "hotel": {

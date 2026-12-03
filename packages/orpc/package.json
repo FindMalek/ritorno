@@ -12,6 +12,7 @@
     "./server": "./src/server-client.ts",
     "./proxy": "./src/proxy.ts",
     "./testing": "./src/testing.ts",
+    "./inbound": "./src/lib/inbound.ts",
     "./unsubscribe": "./src/lib/unsubscribe.ts",
     "./whatsapp-scans": "./src/lib/whatsapp-scans.ts",
     "./balance": "./src/lib/balance.ts",
