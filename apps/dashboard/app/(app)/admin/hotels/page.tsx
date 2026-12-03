@@ -7,7 +7,9 @@ import { AdminHotelsBoard } from "@/components/admin-hotels-board"
 import { PageHeader } from "@/components/page-header"
 import { call, requireAdmin } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Hotels" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("adminHotels"))("title") }
+}
 
 export default async function AdminHotelsPage() {
   await requireAdmin()

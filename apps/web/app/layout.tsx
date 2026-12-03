@@ -8,12 +8,13 @@ import { headers } from "next/headers"
 import { getLocale, getTranslations } from "next-intl/server"
 import { FeedbackButton } from "@/components/feedback-button"
 import { Umami } from "@/components/umami"
+import { GUEST_PATHS } from "@/lib/guest"
+import { resolveGuestLanguage } from "@/lib/guest-language"
 import { siteUrl } from "@/lib/seo"
 import { SITE } from "@/lib/site"
 import { fontVariables } from "./fonts"
 
 /** Guest pages (`GuestShell`) ship none of the site chrome (feedback, consent banner, analytics, background): they must load fast on a weak connection. Umami never runs on them, so they need no banner. */
-const GUEST_PATHS = ["/h/", "/q/", "/u/", "/s/", "/o/", "/r/"]
 /** Marketing pages keep the floating feedback button out of the way of the content. */
 const NO_FEEDBACK_PATHS = ["/", "/roadmap", "/privacy", "/terms"]
 
@@ -45,7 +46,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     getTranslations("consentBanner"),
     getTranslations("shell"),
   ])
-  const { lang, dir } = htmlAttributes(isLocale(locale) ? locale : DEFAULT_LOCALE)
+  const guest = GUEST_PATHS.some((path) => pathname.startsWith(path))
+  const { lang, dir } = htmlAttributes(
+    guest ? await resolveGuestLanguage() : isLocale(locale) ? locale : DEFAULT_LOCALE,
+  )
   return (
     <html
       lang={lang}
@@ -54,7 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={cn("h-full antialiased", fontVariables, "font-sans")}
     >
       <body className="relative flex min-h-full flex-col bg-background text-foreground">
-        {GUEST_PATHS.some((path) => pathname.startsWith(path)) ? (
+        {guest ? (
           children
         ) : (
           <>

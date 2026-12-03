@@ -7,7 +7,9 @@ import { PageHeader } from "@/components/page-header"
 import { call, getQueryClient, requireAdmin, serverOrpc } from "@/lib/api"
 import { actionLabel, adminAuditPages, picked, urlDay } from "@/lib/audit"
 
-export const metadata: Metadata = { title: "Audit log" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("adminAudit"))("title") }
+}
 
 interface Params {
   action?: string

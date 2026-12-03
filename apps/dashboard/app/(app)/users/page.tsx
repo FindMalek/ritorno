@@ -4,7 +4,9 @@ import { AdminUsersBoard } from "@/components/admin-users-board"
 import { PageHeader } from "@/components/page-header"
 import { call, requireAdmin } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Users" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("adminUsers"))("title") }
+}
 
 export default async function UsersPage() {
   await requireAdmin()

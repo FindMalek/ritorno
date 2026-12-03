@@ -18,7 +18,9 @@ import { call, currentHotel, getQueryClient, serverOrpc } from "@/lib/api"
 import { messagesList } from "@/lib/lists"
 import { MessageFilterSelect } from "./message-filter-select"
 
-export const metadata: Metadata = { title: "Messages" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("messages"))("title") }
+}
 
 const PERIODS = ["7", "30", "90"] as const
 

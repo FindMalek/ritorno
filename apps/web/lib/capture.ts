@@ -1,9 +1,10 @@
 import "server-only"
 import { invalidField } from "@ritorno/common/field-errors"
 import type { CaptureInput, LeadInput, SignUpPerk } from "@ritorno/common/schemas"
+import { cache } from "react"
 import { guestApi as api } from "./api"
 
-export const getPublicHotel = (slug: string) => api.public.hotel({ slug }).catch(() => null)
+export const getPublicHotel = cache((slug: string) => api.public.hotel({ slug }).catch(() => null))
 
 export const getWhatsAppLink = (input: Parameters<typeof api.public.whatsappLink>[0]) =>
   api.public

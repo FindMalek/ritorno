@@ -14,7 +14,9 @@ import { getLocale, getTranslations } from "next-intl/server"
 import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Usage" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("usage"))("title") }
+}
 
 const ENTRY_TONES = { top_up: "success", usage: "neutral", refund: "info" } as const
 

@@ -2,22 +2,24 @@ import { consentWording } from "@ritorno/common/consent"
 import type { HotelLanguage } from "@ritorno/common/hotel"
 import { localizedOffer } from "@ritorno/common/offers"
 import { CAPTURE_SOURCES, type CaptureSource } from "@ritorno/common/schemas"
-import { matchLocale } from "@ritorno/i18n"
 import { buttonVariants } from "@ritorno/ui/components/button"
 import { InlineAlert } from "@ritorno/ui/components/inline-alert"
 import { cn } from "@ritorno/ui/lib/utils"
 import { GiftIcon, MessageCircleIcon } from "lucide-react"
 import type { Metadata } from "next"
-import { headers } from "next/headers"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { CaptureForm } from "@/components/capture-form"
-import { GuestShell, guestLanguage } from "@/components/guest-shell"
+import { GuestShell } from "@/components/guest-shell"
 import { getPublicHotel, getWhatsAppLink } from "@/lib/capture"
+import { resolveGuestLanguage } from "@/lib/guest-language"
 
 type Props = { params: Promise<{ hotelSlug: string }>; searchParams: Promise<Record<string, string | undefined>> }
 
-export const metadata: Metadata = { robots: { index: false, follow: false } }
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const hotel = await getPublicHotel((await params).hotelSlug)
+  return { robots: { index: false, follow: false }, title: hotel?.displayName }
+}
 
 export default async function CapturePage({ params, searchParams }: Props) {
   const [{ hotelSlug }, query] = await Promise.all([params, searchParams])
@@ -25,8 +27,7 @@ export default async function CapturePage({ params, searchParams }: Props) {
   if (!hotel) notFound()
 
   // `?lang`, then the phone's languages, then the hotel's: it is also the language of the guest's messages
-  const phoneLanguage = matchLocale((await headers()).get("accept-language"))
-  const language = guestLanguage(query.lang, phoneLanguage ?? hotel.defaultLanguage)
+  const language = await resolveGuestLanguage()
   const source = (query.src && query.src in CAPTURE_SOURCES ? query.src : "desk") as CaptureSource
   const location = (query.loc ?? "").slice(0, 40)
   // the hotel's own try-out from the QR page: it shows everything and sends nothing

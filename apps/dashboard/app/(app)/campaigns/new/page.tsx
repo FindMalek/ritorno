@@ -8,7 +8,9 @@ import { call, getQueryClient, hotelRole, serverOrpc } from "@/lib/api"
 import { getCampaignPreviewCopies } from "@/lib/preview-copy"
 import { allows } from "@/lib/viewer"
 
-export const metadata: Metadata = { title: "New campaign" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("campaigns"))("form.newTitle") }
+}
 
 export default async function NewCampaignPage() {
   const t = await getTranslations("campaigns")
