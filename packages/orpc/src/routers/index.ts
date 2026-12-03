@@ -11,6 +11,7 @@ import { guestsRouter } from "./guests"
 import { holidaysRouter } from "./holidays"
 import { adminHotelsRouter, captureSpotsRouter, hotelLogoRouter, hotelRouter } from "./hotel"
 import { adminInvitationsRouter } from "./hotel-invitations"
+import { inboundKeyRouter } from "./inbound-key"
 import { inboxAdminRouter, inboxRouter } from "./inbox"
 import { jobsRouter } from "./jobs"
 import { leadsRouter } from "./leads"
@@ -52,6 +53,7 @@ export const appRouter = {
     spots: captureSpotsRouter,
     logo: hotelLogoRouter,
     alerts: managerAlertsRouter,
+    inboundKey: inboundKeyRouter,
     balance: balanceRouter,
   },
   emails: emailsRouter,

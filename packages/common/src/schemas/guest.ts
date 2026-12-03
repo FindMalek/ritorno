@@ -318,16 +318,34 @@ export const exportedWhatsappScanSchema = z.object({
   repliedAt: z.date(),
 })
 
+export const exportedConversationSchema = z.object({
+  guestId: z.uuid().nullable(),
+  messages: z.array(
+    z.object({
+      id: z.uuid(),
+      channel: z.enum(["email", "whatsapp"]),
+      direction: z.enum(["inbound", "outbound"]),
+      kind: z.string(),
+      status: z.string(),
+      body: z.string().nullable(),
+      at: z.date(),
+    }),
+  ),
+})
+
 export const guestExportSchema = z.object({
   exportedAt: z.date(),
   guest: guestSchema,
   consentEvents: z.array(consentEventSchema),
   feedback: z.array(exportedFeedbackSchema),
   whatsappScans: z.array(exportedWhatsappScanSchema),
+  conversations: z.array(exportedConversationSchema),
 })
 
 export const hotelGuestsExportSchema = z.object({
   exportedAt: z.date(),
-  guests: z.array(guestExportSchema.omit({ exportedAt: true, whatsappScans: true })),
+  guests: z.array(guestExportSchema.omit({ exportedAt: true, whatsappScans: true, conversations: true })),
   whatsappScans: z.array(exportedWhatsappScanSchema),
+  /** Hotel wide, so conversations with senders who never signed up are in it too. */
+  conversations: z.array(exportedConversationSchema),
 })

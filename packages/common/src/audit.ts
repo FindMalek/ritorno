@@ -25,6 +25,8 @@ export const AUDIT_ACTIONS = [
   "guest.export",
   "guest.export-all",
   "guest.import",
+  "guest.inbound-key-revoke",
+  "guest.inbound-key-rotate",
   "guest.phone-change",
   "holiday.update",
   "hotel.admin-update",

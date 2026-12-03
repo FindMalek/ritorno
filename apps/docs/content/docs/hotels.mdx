@@ -10,10 +10,10 @@ A hotel is a better-auth organization. Guests are not auth users: they are rows 
 | Role | Can |
 |---|---|
 | `owner` | everything except deleting, renaming or re-slugging the hotel |
-| `manager` | branding and settings, team, guests, offers, campaigns, export and delete |
-| `staff` | read, add and edit guests, read offers |
+| `manager` | branding and settings, team, guests, offers, campaigns, conversations, export and delete |
+| `staff` | read, add and edit guests, read offers, read and reply to conversations |
 
-The app admin (user role `admin`) sees every hotel: a call can name any hotel with the `x-hotel-id` header and then acts as its owner. For everyone else the header can only repeat their own hotel, a different one is refused. Roles and their permissions live in `packages/auth/src/access.ts`.
+The app admin (user role `admin`) sees every hotel: a call can name any hotel with the `x-hotel-id` header and then acts as its owner, except for `conversation` permissions, which `can` refuses to the app admin. For everyone else the header can only repeat their own hotel, a different one is refused. Roles and their permissions live in `packages/auth/src/access.ts`.
 
 The dashboard only mirrors these (`apps/dashboard/lib/viewer.ts`), the api is what refuses:
 
