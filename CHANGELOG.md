@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.7.0](https://github.com/FindMalek/ritorno/compare/v0.6.0...v0.7.0) (2026-12-03)
+
+
+### Features
+
+* **import:** add inbound webhook ([#465](https://github.com/FindMalek/ritorno/issues/465)) ([b5fe1dc](https://github.com/FindMalek/ritorno/commit/b5fe1dc1a28265edc1f8554dcaa65d2d7f9a84f7))
+* **import:** map columns from any pms ([#445](https://github.com/FindMalek/ritorno/issues/445)) ([7860edf](https://github.com/FindMalek/ritorno/commit/7860edffe13079dec6b62a9174324e8040f090b5))
+* **inbox:** add conversation model ([#446](https://github.com/FindMalek/ritorno/issues/446)) ([0b58195](https://github.com/FindMalek/ritorno/commit/0b58195a085cab5650f24e3898610bd51fc2bac0))
+
+
+### Bug Fixes
+
+* **docs:** cache header on search ([#448](https://github.com/FindMalek/ritorno/issues/448)) ([5678e1c](https://github.com/FindMalek/ritorno/commit/5678e1c8cf55cabcaa9bbec10a4550b713bb2a8a))
+* **docs:** lock internal pages ([#441](https://github.com/FindMalek/ritorno/issues/441)) ([9b784b4](https://github.com/FindMalek/ritorno/commit/9b784b44b9cda0f88dd3590239ea8de39cd80038))
+
 ## [0.6.0](https://github.com/FindMalek/ritorno/compare/v0.5.0...v0.6.0) (2026-11-27)
 
 
