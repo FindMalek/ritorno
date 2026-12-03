@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { getTranslations } from "next-intl/server"
+import { GuideLink } from "@/components/guide-link"
 import { OffersBoard } from "@/components/offers-board"
 import { PageHeader } from "@/components/page-header"
 import { call, getQueryClient, serverOrpc } from "@/lib/api"
@@ -24,7 +25,11 @@ export default async function OffersPage() {
     <>
       <PageHeader
         title={t("title")}
-        description={t("description")}
+        description={
+          <>
+            {t("description")} <GuideLink section="offers" />
+          </>
+        }
         action={
           canEdit ? (
             <Button render={<Link href="/offers/new" />} nativeButton={false}>

@@ -23,6 +23,8 @@
     "language": "Langue",
     "account": "Compte",
     "signOut": "Se déconnecter",
+    "help": "Aide",
+    "howItWorks": "Comment ça marche ?",
     "more": "Plus",
     "notifications": "Notifications",
     "unread": "{count} notifications non lues",

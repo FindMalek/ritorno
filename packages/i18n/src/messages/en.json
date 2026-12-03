@@ -23,6 +23,8 @@
     "language": "Language",
     "account": "Account",
     "signOut": "Sign out",
+    "help": "Help",
+    "howItWorks": "How does this work?",
     "more": "More",
     "notifications": "Notifications",
     "unread": "{count} unread notifications",
