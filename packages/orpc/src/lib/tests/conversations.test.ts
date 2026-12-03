@@ -20,6 +20,7 @@ import {
   ensureConversation,
   eraseGuestConversations,
   routeInboundWhatsApp,
+  useWhatsappNumber,
 } from "../conversations"
 
 let app: TestApp
@@ -147,9 +148,9 @@ test("deleting a guest queues their files, removes the thread, and the export ho
     .insert(conversationMedia)
     .values({ hotelId: a.id, messageId: message!.id, kind: "image", mimeType: "image/jpeg", storageKey })
 
-  expect(await conversationsForExport(db(), a.id, guestId)).toMatchObject([
-    { guestId, messages: [{ kind: "image", body: "my room" }] },
-  ])
+  expect(
+    await conversationsForExport(db(), { hotelId: a.id, role: "owner", superAdmin: false }, guestId),
+  ).toMatchObject([{ guestId, messages: [{ kind: "image", body: "my room" }] }])
 
   await db().transaction(async (tx) => {
     await eraseGuestConversations(tx, a.id, guestId)
@@ -183,4 +184,34 @@ test("the app admin acting on a hotel is refused its conversations, the hotel's 
   await expect(as(admin.headers, a.id).read()).rejects.toMatchObject({ code: "FORBIDDEN" })
   const member = await app.joinHotel(owner, ownerHotel, "owner")
   expect(await as(member.headers, ownerHotel).read()).toBe("ok")
+})
+
+test("two webhooks for one new sender make one conversation, and a phone match beats an email match", async () => {
+  const a = await hotel("race")
+  const phone = `+2162${Math.floor(Math.random() * 1e7)}`
+  const results = await Promise.all(
+    Array.from({ length: 6 }, () => ensureConversation(db(), { hotelId: a.id, phoneE164: phone })),
+  )
+  expect(new Set(results.map((r) => r.id)).size).toBe(1)
+
+  const byEmail = await guest(a.id, "+21620000501")
+  await db().update(guests).set({ email: "both@example.test" }).where(eq(guests.id, byEmail))
+  const byPhone = await guest(a.id, "+21620000502")
+  const both = await ensureConversation(db(), { hotelId: a.id, phoneE164: "+21620000502", email: "both@example.test" })
+  expect(both.guestId).toBe(byPhone)
+})
+
+test("a conversation only replies from its own hotel's number or the shared one", async () => {
+  const [a, b] = [await hotel("num-a"), await hotel("num-b")]
+  const [own, other, shared] = [`pn-${crypto.randomUUID()}`, `pn-${crypto.randomUUID()}`, `pn-${crypto.randomUUID()}`]
+  const rows = await db()
+    .insert(whatsappNumbers)
+    .values([{ phoneNumberId: own, hotelId: a.id }, { phoneNumberId: other, hotelId: b.id }, { phoneNumberId: shared }])
+    .returning({ id: whatsappNumbers.id, phoneNumberId: whatsappNumbers.phoneNumberId })
+  const id = (pn: string) => rows.find((r) => r.phoneNumberId === pn)!.id
+  const { id: conversationId } = await ensureConversation(db(), { hotelId: a.id, phoneE164: "+21620000601" })
+  expect(await useWhatsappNumber(db(), a.id, conversationId, id(other))).toBe(false)
+  expect(await useWhatsappNumber(db(), a.id, conversationId, id(own))).toBe(true)
+  expect(await useWhatsappNumber(db(), a.id, conversationId, id(shared))).toBe(true)
+  expect(await useWhatsappNumber(db(), b.id, conversationId, id(other))).toBe(false)
 })

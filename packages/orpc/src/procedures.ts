@@ -93,6 +93,18 @@ const requireHotelExport = o.middleware(async ({ context, next }) => {
 /** Like `hotelProcedure`, but the owner of a suspended hotel still gets through: for the read-only guest exports only. */
 export const hotelExportProcedure = protectedProcedure.use(requireHotelExport)
 
+/**
+ * For every procedure that reads or writes conversations: a hotel procedure the app admin can never pass, even though
+ * `resolveHotel` gives them the owner role. Exports that mix conversations in use `conversationsForExport`, which
+ * applies the same rule.
+ */
+export const conversationProcedure = hotelProcedure.use(
+  o.$context<Context & { hotel: ActiveHotel }>().middleware(async ({ context, next }) => {
+    if (context.hotel.superAdmin) throw new ORPCError("FORBIDDEN", { message: "Conversations are for the hotel team." })
+    return next()
+  }),
+)
+
 type Permission = Parameters<(typeof hotelRoles)["owner"]["authorize"]>[0]
 
 /**

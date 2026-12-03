@@ -458,7 +458,7 @@ export const guestsRouter = {
         consentEvents: await eventsOf(context.db, hotelId, [input.id]),
         feedback: await feedbackOfGuests(context.db, hotelId, input.id),
         whatsappScans: await scansForExport(context.db, hotelId, input.id),
-        conversations: await conversationsForExport(context.db, hotelId, input.id),
+        conversations: await conversationsForExport(context.db, context.hotel, input.id),
       }
     }),
 
@@ -478,7 +478,7 @@ export const guestsRouter = {
       const events = await eventsOf(context.db, hotelId, null)
       const feedback = await feedbackOfGuests(context.db, hotelId, null)
       const whatsappScans = await scansForExport(context.db, hotelId, null)
-      const conversations = await conversationsForExport(context.db, hotelId, null)
+      const conversations = await conversationsForExport(context.db, context.hotel, null)
       await audit(context, { action: "guest.export-all", metadata: { hotelId, count: all.length } })
       return {
         exportedAt: context.now(),

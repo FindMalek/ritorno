@@ -134,7 +134,7 @@ The unified WhatsApp and email inbox ([#91](https://github.com/FindMalek/ritorno
 | `conversation_messages` | every message: channel, direction, kind, status, body, `provider_id` (unique, so a redelivery is stored once), `reply_to_id`, `message_id` (send ledger), `body_purge_at` |
 | `conversation_reactions` | at most one per side per message |
 | `conversation_media` | metadata only (kind, mime, size, dimensions, duration, transcript) and the `storage_key`; `expires_at` |
-| `media_deletions` | files to remove from storage. No foreign keys, so it outlives the media row, the guest and the hotel |
+| `media_deletions` | files to remove from storage. No foreign keys, so it outlives the media row and the guest. Deleting a whole hotel cascades the rows away and queues no files yet (#342) |
 | `unrouted_messages` | a message no hotel matched, kept 7 days, shown to no hotel. The one table without a hotel |
 | `push_subscriptions` | a staff member's Web Push subscription per hotel |
 
@@ -142,7 +142,9 @@ The unified WhatsApp and email inbox ([#91](https://github.com/FindMalek/ritorno
 
 **Routing** (`routeInboundWhatsApp`, `packages/orpc/src/lib/conversations.ts`): a number bound to a hotel always goes to it. On the shared number, first match wins: the message we sent that this one quotes, a signed scan code in the text, the single hotel that wrote to, scanned or heard from the sender in the last 30 days. A step with two hotels or none hands over to the next, otherwise the message is unrouted. Never a guess between hotels.
 
-**Permissions:** `conversation: read, reply, delete`. Staff read and reply, managers and owners also delete. The demo viewer stays read only through its GET-only rule. The app admin has no route to a hotel's conversations.
+**Permissions:** `conversation: read, reply, delete`. Staff read and reply, managers and owners also delete. The demo viewer stays read only through its GET-only rule. The app admin acts as an owner on any hotel, so the block is structural: `conversationProcedure` (`packages/orpc/src/procedures.ts`) refuses the admin for every conversation procedure, `can` refuses any `conversation` permission to them, and `conversationsForExport` takes the resolved hotel and returns nothing for the admin, so the guest exports carry no chats for them.
+
+**Reply number:** `useWhatsappNumber` only sets `conversations.whatsapp_number_id` to a number bound to the same hotel or the shared one, so a reply never leaves from another hotel's number. Use it, never a bare update.
 
 **Export and delete:** `guests.export` and `guests.exportAll` carry `conversations`. Deleting a guest (or all guests) queues their media files in `media_deletions` in the same transaction, then the conversation, its messages, reactions and media go with the guest.
 

@@ -12,7 +12,8 @@ import {
   whatsappNumbers,
   whatsappScans,
 } from "@ritorno/db"
-import { and, eq, gt, inArray, isNotNull, isNull, notExists, or } from "drizzle-orm"
+import { and, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm"
+import type { ActiveHotel } from "./hotel"
 
 type Reader = Pick<Db, "select">
 type Writer = Pick<Db, "select" | "insert" | "update" | "delete">
@@ -135,77 +136,103 @@ export interface Contact {
  * a sender who is not a guest by the phone or email itself, with no guest and no consent. A conversation that began
  * with an unknown sender is handed to the guest once they sign up with that phone or email.
  */
-export async function ensureConversation(
-  db: Writer,
-  contact: Contact,
-): Promise<{ id: string; guestId: string | null }> {
+export async function ensureConversation(db: Db, contact: Contact): Promise<{ id: string; guestId: string | null }> {
   const { hotelId } = contact
   const phoneE164 = contact.phoneE164 || null
   const email = contact.email?.toLowerCase() || null
   if (!phoneE164 && !email) throw new Error("A conversation needs a phone or an email.")
 
-  const [guest] = await db
-    .select({ id: guests.id })
-    .from(guests)
-    .where(
-      and(
-        eq(guests.hotelId, hotelId),
-        or(phoneE164 ? eq(guests.phoneE164, phoneE164) : undefined, email ? eq(guests.email, email) : undefined),
-      ),
-    )
-    .limit(1)
+  return db.transaction(async (tx) => {
+    // One writer per person and hotel: two webhooks for a new sender wait here instead of racing the inserts.
+    const key = `${hotelId}|${phoneE164 ?? ""}|${email ?? ""}`
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${key}, 0))`)
 
-  if (guest) {
-    const claimed = await db
-      .update(conversations)
-      .set({ guestId: guest.id, phoneE164: null, email: null })
+    // The phone is the stronger identity: a guest matching by phone wins over another matching by email.
+    const byPhone = phoneE164
+      ? await tx
+          .select({ id: guests.id })
+          .from(guests)
+          .where(and(eq(guests.hotelId, hotelId), eq(guests.phoneE164, phoneE164)))
+      : []
+    const byEmail =
+      !byPhone[0] && email
+        ? await tx
+            .select({ id: guests.id })
+            .from(guests)
+            .where(and(eq(guests.hotelId, hotelId), eq(guests.email, email)))
+            .orderBy(guests.createdAt, guests.id)
+            .limit(1)
+        : []
+    const guest = byPhone[0] ?? byEmail[0]
+
+    if (guest) {
+      const [mine] = await tx
+        .select({ id: conversations.id })
+        .from(conversations)
+        .where(and(eq(conversations.hotelId, hotelId), eq(conversations.guestId, guest.id)))
+      if (mine) return { id: mine.id, guestId: guest.id }
+      const [claimed] = await tx
+        .update(conversations)
+        .set({ guestId: guest.id, phoneE164: null, email: null })
+        .where(
+          and(
+            eq(conversations.hotelId, hotelId),
+            isNull(conversations.guestId),
+            or(
+              phoneE164 ? eq(conversations.phoneE164, phoneE164) : undefined,
+              email ? eq(conversations.email, email) : undefined,
+            ),
+          ),
+        )
+        .returning({ id: conversations.id })
+      if (claimed) return { id: claimed.id, guestId: guest.id }
+      const [created] = await tx
+        .insert(conversations)
+        .values({ hotelId, guestId: guest.id })
+        .returning({ id: conversations.id })
+      return { id: created!.id, guestId: guest.id }
+    }
+
+    const [existing] = await tx
+      .select({ id: conversations.id })
+      .from(conversations)
       .where(
         and(
           eq(conversations.hotelId, hotelId),
           isNull(conversations.guestId),
-          or(
-            phoneE164 ? eq(conversations.phoneE164, phoneE164) : undefined,
-            email ? eq(conversations.email, email) : undefined,
-          ),
-          // Not when the guest already has one: two conversations for one person would split the thread.
-          notExists(
-            db
-              .select({ id: conversations.id })
-              .from(conversations)
-              .where(and(eq(conversations.hotelId, hotelId), eq(conversations.guestId, guest.id)))
-              .limit(1),
-          ),
+          phoneE164 ? eq(conversations.phoneE164, phoneE164) : eq(conversations.email, email!),
         ),
       )
-      .returning({ id: conversations.id })
-    if (claimed[0]) return { id: claimed[0].id, guestId: guest.id }
-    await db
+    if (existing) return { id: existing.id, guestId: null }
+    const [created] = await tx
       .insert(conversations)
-      .values({ hotelId, guestId: guest.id })
-      .onConflictDoNothing({
-        target: [conversations.hotelId, conversations.guestId],
-        where: isNotNull(conversations.guestId),
-      })
-    const [row] = await db
-      .select({ id: conversations.id })
-      .from(conversations)
-      .where(and(eq(conversations.hotelId, hotelId), eq(conversations.guestId, guest.id)))
-    return { id: row!.id, guestId: guest.id }
-  }
+      .values({ hotelId, phoneE164, email: phoneE164 ? null : email })
+      .returning({ id: conversations.id })
+    return { id: created!.id, guestId: null }
+  })
+}
 
-  const known = and(
-    eq(conversations.hotelId, hotelId),
-    isNull(conversations.guestId),
-    phoneE164 ? eq(conversations.phoneE164, phoneE164) : eq(conversations.email, email!),
-  )
-  const [existing] = await db.select({ id: conversations.id }).from(conversations).where(known)
-  if (existing) return { id: existing.id, guestId: null }
-  await db
-    .insert(conversations)
-    .values({ hotelId, phoneE164, email: phoneE164 ? null : email })
-    .onConflictDoNothing()
-  const [row] = await db.select({ id: conversations.id }).from(conversations).where(known)
-  return { id: row!.id, guestId: null }
+/**
+ * Sets the WhatsApp number a conversation replies from. Only a number bound to the same hotel or the shared one:
+ * a reply must never leave from another hotel's number. Returns whether it was set.
+ */
+export async function useWhatsappNumber(
+  db: Writer,
+  hotelId: string,
+  conversationId: string,
+  whatsappNumberId: string,
+): Promise<boolean> {
+  const [number] = await db
+    .select({ hotelId: whatsappNumbers.hotelId })
+    .from(whatsappNumbers)
+    .where(eq(whatsappNumbers.id, whatsappNumberId))
+  if (!number || (number.hotelId !== null && number.hotelId !== hotelId)) return false
+  const done = await db
+    .update(conversations)
+    .set({ whatsappNumberId })
+    .where(and(eq(conversations.id, conversationId), eq(conversations.hotelId, hotelId)))
+    .returning({ id: conversations.id })
+  return done.length > 0
 }
 
 /** Files to delete, queued before their rows go. `guestId` null is the whole hotel. Inside the delete's transaction. */
@@ -244,8 +271,13 @@ export async function eraseGuestConversations(db: Writer, hotelId: string, guest
   if (!guestId) await db.delete(conversations).where(eq(conversations.hotelId, hotelId))
 }
 
-/** Everything stored in one guest's conversation, or the whole hotel's with `guestId` null, oldest first. */
-export async function conversationsForExport(db: Reader, hotelId: string, guestId: string | null) {
+/**
+ * Everything stored in one guest's conversation, or the whole hotel's with `guestId` null, oldest first. Takes the
+ * resolved hotel, not an id: the app admin acts as an owner but never reads conversations, so they get nothing.
+ */
+export async function conversationsForExport(db: Reader, hotel: ActiveHotel, guestId: string | null) {
+  if (hotel.superAdmin) return []
+  const { hotelId } = hotel
   const owned = await db
     .select({ id: conversations.id, guestId: conversations.guestId })
     .from(conversations)
