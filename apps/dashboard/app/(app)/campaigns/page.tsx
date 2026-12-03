@@ -10,7 +10,9 @@ import { CampaignsList } from "@/components/campaigns-list"
 import { PageHeader } from "@/components/page-header"
 import { call, getQueryClient, serverOrpc } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Campaigns" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("campaigns"))("title") }
+}
 
 export default async function CampaignsPage() {
   const t = await getTranslations("campaigns")

@@ -6,7 +6,9 @@ import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 import { getOfferPreviewCopies } from "@/lib/preview-copy"
 
-export const metadata: Metadata = { title: "New offer" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("offers"))("formNew") }
+}
 
 export default async function NewOfferPage() {
   const t = await getTranslations("offers")

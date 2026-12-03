@@ -2560,5 +2560,22 @@
     "markContactedName": "تسجيل التواصل مع {name}",
     "marked": "تم تسجيل التواصل.",
     "more": "إجراءات أخرى"
+  },
+  "titles": {
+    "dashboard": "لوحة التحكم",
+    "invitation": "الانضمام إلى {hotel}",
+    "invitationGeneric": "دعوة",
+    "offer": "عرضك · {hotel}",
+    "survey": "رأيك · {hotel}",
+    "unsubscribe": "إلغاء الاشتراك · {hotel}"
+  },
+  "status": {
+    "title": "حالة الخدمة",
+    "description": "هل {brand} يعمل؟",
+    "unreachable": "تعذر الوصول إلى فحص الحالة.",
+    "allUp": "جميع الأنظمة تعمل.",
+    "someDown": "هناك خدمة متوقفة.",
+    "ok": "يعمل",
+    "down": "متوقف"
   }
 }

@@ -33,7 +33,9 @@ import { consentRate, HEALTH_TONE, STATUS_TONE } from "@/lib/admin"
 import { call, requireAdmin } from "@/lib/api"
 import { openAsHotel } from "../actions"
 
-export const metadata: Metadata = { title: "Hotel" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("adminHotels"))("title") }
+}
 
 // i18n-used: adminBilling.hotelHint
 export default async function AdminHotelPage({ params }: { params: Promise<{ id: string }> }) {

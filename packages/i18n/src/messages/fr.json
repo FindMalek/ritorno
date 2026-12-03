@@ -2560,5 +2560,22 @@
     "markContactedName": "Marquer {name} comme contacté",
     "marked": "Marqué comme contacté.",
     "more": "Plus d’actions"
+  },
+  "titles": {
+    "dashboard": "Tableau de bord",
+    "invitation": "Rejoindre {hotel}",
+    "invitationGeneric": "Invitation",
+    "offer": "Votre offre · {hotel}",
+    "survey": "Votre opinion · {hotel}",
+    "unsubscribe": "Désinscription · {hotel}"
+  },
+  "status": {
+    "title": "État du service",
+    "description": "{brand} fonctionne-t-il ?",
+    "unreachable": "La vérification de l’état est injoignable.",
+    "allUp": "Tous les systèmes fonctionnent.",
+    "someDown": "Un service est en panne.",
+    "ok": "ok",
+    "down": "en panne"
   }
 }

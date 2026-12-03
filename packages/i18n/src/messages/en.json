@@ -2560,5 +2560,22 @@
     "markContactedName": "Mark {name} as contacted",
     "marked": "Marked as contacted.",
     "more": "More actions"
+  },
+  "titles": {
+    "dashboard": "Dashboard",
+    "invitation": "Join {hotel}",
+    "invitationGeneric": "Invitation",
+    "offer": "Your offer · {hotel}",
+    "survey": "Your feedback · {hotel}",
+    "unsubscribe": "Unsubscribe · {hotel}"
+  },
+  "status": {
+    "title": "Status",
+    "description": "Is {brand} up?",
+    "unreachable": "The status check is unreachable.",
+    "allUp": "All systems operational.",
+    "someDown": "Something is down.",
+    "ok": "ok",
+    "down": "down"
   }
 }

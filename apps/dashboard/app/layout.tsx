@@ -14,13 +14,16 @@ import { fontVariables } from "./fonts"
 // Prerendered pages would bake the build-time DASHBOARD_URL into `metadataBase`.
 export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = {
-  metadataBase: new URL(dashboardUrl()),
-  title: { default: "Dashboard", template: "%s · Ritorno" },
-  description: SITE.tagline,
-  openGraph: { title: `${SITE.name} dashboard`, description: SITE.tagline, siteName: SITE.name },
-  twitter: { card: "summary_large_image" },
-  robots: { index: false, follow: false },
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("titles")
+  return {
+    metadataBase: new URL(dashboardUrl()),
+    title: { default: t("dashboard"), template: `%s · ${SITE.name}` },
+    description: SITE.tagline,
+    openGraph: { title: `${SITE.name} ${t("dashboard")}`, description: SITE.tagline, siteName: SITE.name },
+    twitter: { card: "summary_large_image" },
+    robots: { index: false, follow: false },
+  }
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

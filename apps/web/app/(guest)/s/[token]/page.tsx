@@ -12,10 +12,15 @@ import { getSurveyPage } from "@/lib/api"
 import { resolveGuestLanguage } from "@/lib/guest-language"
 import { sendSurvey } from "./actions"
 
-export const metadata: Metadata = {
-  title: "Survey",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
+const PRIVATE = { robots: { index: false, follow: false }, referrer: "no-referrer" } as const
+
+export async function generateMetadata({ params }: PageProps<"/s/[token]">): Promise<Metadata> {
+  const [{ token }, language] = await Promise.all([params, resolveGuestLanguage()])
+  const [page, t] = await Promise.all([
+    getSurveyPage(token),
+    getTranslations({ locale: language, namespace: "titles" }),
+  ])
+  return { ...PRIVATE, title: page ? t("survey", { hotel: page.hotel.displayName }) : undefined }
 }
 
 const NPS = Array.from({ length: 11 }, (_, score) => score)

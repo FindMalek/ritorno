@@ -16,7 +16,10 @@ import { resolveGuestLanguage } from "@/lib/guest-language"
 
 type Props = { params: Promise<{ hotelSlug: string }>; searchParams: Promise<Record<string, string | undefined>> }
 
-export const metadata: Metadata = { robots: { index: false, follow: false } }
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const hotel = await getPublicHotel((await params).hotelSlug)
+  return { robots: { index: false, follow: false }, title: hotel?.displayName }
+}
 
 export default async function CapturePage({ params, searchParams }: Props) {
   const [{ hotelSlug }, query] = await Promise.all([params, searchParams])

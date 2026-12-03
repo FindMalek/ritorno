@@ -9,7 +9,9 @@ import { ProfileForm } from "@/components/profile-form"
 import { SessionsList } from "@/components/sessions-list"
 import { call } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Account" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("settings"))("title") }
+}
 
 export default async function SettingsPage() {
   const t = await getTranslations("settings")

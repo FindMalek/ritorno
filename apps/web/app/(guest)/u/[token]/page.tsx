@@ -8,10 +8,15 @@ import { getUnsubscribePage } from "@/lib/api"
 import { resolveGuestLanguage } from "@/lib/guest-language"
 import { UnsubscribeForm } from "./unsubscribe-form"
 
-export const metadata: Metadata = {
-  title: "Unsubscribe",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
+const PRIVATE = { robots: { index: false, follow: false }, referrer: "no-referrer" } as const
+
+export async function generateMetadata({ params }: PageProps<"/u/[token]">): Promise<Metadata> {
+  const [{ token }, language] = await Promise.all([params, resolveGuestLanguage()])
+  const [page, t] = await Promise.all([
+    getUnsubscribePage(token),
+    getTranslations({ locale: language, namespace: "titles" }),
+  ])
+  return { ...PRIVATE, title: page ? t("unsubscribe", { hotel: page.hotel.displayName }) : undefined }
 }
 
 export default async function Page({ params }: PageProps<"/u/[token]">) {

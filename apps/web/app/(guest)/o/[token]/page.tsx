@@ -11,10 +11,12 @@ import { OfferCodeCard } from "@/components/offer-code-card"
 import { getOfferPage } from "@/lib/api"
 import { resolveGuestLanguage } from "@/lib/guest-language"
 
-export const metadata: Metadata = {
-  title: "Offer",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
+const PRIVATE = { robots: { index: false, follow: false }, referrer: "no-referrer" } as const
+
+export async function generateMetadata({ params }: PageProps<"/o/[token]">): Promise<Metadata> {
+  const [{ token }, language] = await Promise.all([params, resolveGuestLanguage()])
+  const [page, t] = await Promise.all([getOfferPage(token), getTranslations({ locale: language, namespace: "titles" })])
+  return { ...PRIVATE, title: page ? t("offer", { hotel: page.hotel.displayName }) : undefined }
 }
 
 const DAY_FORMAT: Intl.DateTimeFormatOptions = { dateStyle: "long", timeZone: "Africa/Tunis" }

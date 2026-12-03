@@ -7,7 +7,9 @@ import { InvoiceExport, InvoiceList } from "@/components/admin-invoices"
 import { PageHeader } from "@/components/page-header"
 import { call, requireAdmin } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Billing" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("adminBilling"))("title") }
+}
 
 export default async function AdminBillingPage() {
   await requireAdmin()
