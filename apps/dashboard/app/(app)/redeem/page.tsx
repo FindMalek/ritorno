@@ -1,6 +1,7 @@
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { RedeemScreen } from "@/components/redeem-screen"
 import { currentHotel, getQueryClient, serverOrpc } from "@/lib/api"
@@ -9,6 +10,8 @@ import { redemptionStats, redemptionsList } from "@/lib/lists"
 export const metadata: Metadata = { title: "Redeem" }
 
 export default async function RedeemPage() {
+  const none = await noHotelState()
+  if (none) return none
   const queryClient = getQueryClient()
   const [t, hotel] = await Promise.all([getTranslations("redeem"), currentHotel()])
   const hotelId = hotel?.id ?? ""

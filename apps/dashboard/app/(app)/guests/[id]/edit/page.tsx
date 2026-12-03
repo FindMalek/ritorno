@@ -4,10 +4,13 @@ import { notFound, redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { GuestEditForm } from "@/components/guest-edit-form"
 import { GuestsBreadcrumb } from "@/components/guests-breadcrumb"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 
 export default async function EditGuestPage({ params }: PageProps<"/guests/[id]/edit">) {
+  const none = await noHotelState()
+  if (none) return none
   const { id } = await params
   const [t, { role }] = await Promise.all([getTranslations("guests.edit"), call((api) => api.hotel.mine())])
   if (!role || !hotelRoles[role].authorize({ guest: ["update"] }).success) redirect(`/guests/${id}`)

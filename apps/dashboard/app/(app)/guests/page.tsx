@@ -10,6 +10,7 @@ import Link from "next/link"
 import { getTranslations } from "next-intl/server"
 import { GuestFilters } from "@/components/guest-filters"
 import { GuestList } from "@/components/guest-list"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { call, currentHotel, getQueryClient, serverOrpc } from "@/lib/api"
 import { guestsList } from "@/lib/lists"
@@ -58,21 +59,7 @@ export default async function GuestsPage({ searchParams }: PageProps<"/guests">)
       }
     />
   )
-  if (!hotelId) {
-    return (
-      <>
-        {header}
-        <div className="p-4 md:p-6">
-          <PageState
-            kind="empty"
-            icon={<UsersIcon />}
-            title={t("noHotel.title")}
-            description={t("noHotel.description")}
-          />
-        </div>
-      </>
-    )
-  }
+  if (!hotelId) return noHotelState()
 
   const query = { ...filters, q: q || undefined, returning: returning ? true : undefined }
   const queryClient = getQueryClient()

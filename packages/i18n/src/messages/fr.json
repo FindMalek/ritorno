@@ -253,6 +253,12 @@
     "yours": "Vos hôtels",
     "switchError": "Impossible de changer d'hôtel. Réessayez."
   },
+  "noHotel": {
+    "title": "Choisissez un hôtel",
+    "admin": "Aucun hôtel n'est ouvert. Choisissez-en un dans le sélecteur en haut, ou ouvrez la liste des hôtels.",
+    "member": "Demandez à l'équipe Ritorno de vous ajouter à votre hôtel.",
+    "open": "Ouvrir les hôtels"
+  },
   "guests": {
     "title": "Clients",
     "description": "Toutes les personnes qui ont partagé leurs coordonnées avec votre hôtel.",
@@ -291,10 +297,6 @@
     "noMatch": {
       "title": "Aucun client trouvé",
       "description": "Essayez une autre recherche ou effacez les filtres."
-    },
-    "noHotel": {
-      "title": "Pas encore d'hôtel",
-      "description": "Demandez à l'équipe Ritorno de vous ajouter à votre hôtel."
     },
     "loading": "Chargement des clients",
     "addButton": "Ajouter un client",

@@ -13,6 +13,7 @@ import Link from "next/link"
 import { connection } from "next/server"
 import { getLocale, getTranslations } from "next-intl/server"
 import { MessagesList } from "@/components/messages-list"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { call, currentHotel, getQueryClient, serverOrpc } from "@/lib/api"
 import { messagesList } from "@/lib/lists"
@@ -50,6 +51,8 @@ function href(filters: Filters, patch: Partial<Filters>) {
 }
 
 export default async function MessagesPage({ searchParams }: PageProps<"/messages">) {
+  const none = await noHotelState()
+  if (none) return none
   await connection()
   const filters = parseSearch(await searchParams)
   const [t, locale] = await Promise.all([getTranslations("messages"), getLocale()])

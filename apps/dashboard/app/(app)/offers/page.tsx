@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { getTranslations } from "next-intl/server"
+import { noHotelState } from "@/components/no-hotel"
 import { OffersBoard } from "@/components/offers-board"
 import { PageHeader } from "@/components/page-header"
 import { call, getQueryClient, serverOrpc } from "@/lib/api"
@@ -11,6 +12,8 @@ import { call, getQueryClient, serverOrpc } from "@/lib/api"
 export const metadata: Metadata = { title: "Offers" }
 
 export default async function OffersPage() {
+  const none = await noHotelState()
+  if (none) return none
   const t = await getTranslations("offers")
   const queryClient = getQueryClient()
   // `fetchQuery`, not `prefetchQuery`: a swallowed failure leaves the suspense query loading forever.

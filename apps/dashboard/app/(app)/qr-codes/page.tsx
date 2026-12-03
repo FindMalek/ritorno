@@ -3,6 +3,7 @@ import type { PrintWarning } from "@ritorno/common/qr"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import type { KitWords } from "@/components/qr/art"
 import { QrStudio } from "@/components/qr/studio"
@@ -27,6 +28,8 @@ async function kitWords(language: HotelLanguage, hotel: string): Promise<KitWord
 }
 
 export default async function QrCodesPage() {
+  const none = await noHotelState()
+  if (none) return none
   const t = await getTranslations("qrCodes")
   const queryClient = getQueryClient()
   // `fetchQuery`, not `prefetchQuery`: a swallowed failure leaves the suspense query loading forever.

@@ -13,6 +13,7 @@ import { connection } from "next/server"
 import { getLocale, getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
 import { CapturedChart } from "@/components/captured-chart"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 
@@ -24,6 +25,8 @@ type Period = (typeof PERIODS)[number]
 const isolated = (chunks: ReactNode) => <bdi dir="ltr">{chunks}</bdi>
 
 export default async function MetricsPage({ searchParams }: PageProps<"/metrics">) {
+  const none = await noHotelState()
+  if (none) return none
   await connection()
   const raw = (await searchParams).days
   const asked = Number(Array.isArray(raw) ? raw[0] : raw)

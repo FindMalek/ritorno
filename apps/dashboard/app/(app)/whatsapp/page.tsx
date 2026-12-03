@@ -6,6 +6,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { getLocale, getTranslations } from "next-intl/server"
 import { InboxTabs } from "@/components/inbox-tabs"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { WhatsAppScanRemove } from "@/components/whatsapp-scan-remove"
 import { call } from "@/lib/api"
@@ -16,6 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function WhatsAppScansPage() {
+  const none = await noHotelState()
+  if (none) return none
   const [t, tInbox, locale, { activeId }] = await Promise.all([
     getTranslations("whatsappScans"),
     getTranslations("inbox"),

@@ -7,12 +7,15 @@ import Link from "next/link"
 import { getTranslations } from "next-intl/server"
 import { CampaignsForbidden } from "@/components/campaigns-forbidden"
 import { CampaignsList } from "@/components/campaigns-list"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { call, getQueryClient, serverOrpc } from "@/lib/api"
 
 export const metadata: Metadata = { title: "Campaigns" }
 
 export default async function CampaignsPage() {
+  const none = await noHotelState()
+  if (none) return none
   const t = await getTranslations("campaigns")
   const queryClient = getQueryClient()
   // Not `prefetchQuery`: it swallows the refusal, and the list then fetches during the server render and never loads.

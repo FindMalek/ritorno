@@ -2,12 +2,15 @@ import { isLocale } from "@ritorno/i18n/config"
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import { EmailPreview } from "@/components/email-preview"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 
 export const metadata: Metadata = { title: "Emails" }
 
 export default async function EmailsPage() {
+  const none = await noHotelState()
+  if (none) return none
   const [t, hotel] = await Promise.all([getTranslations("emails"), call((api) => api.hotel.get()).catch(() => null)])
   const defaultLanguage = isLocale(hotel?.defaultLanguage) ? hotel.defaultLanguage : "fr"
   return (
