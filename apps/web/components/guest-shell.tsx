@@ -14,10 +14,6 @@ export type GuestHotel = {
 
 const LANGUAGE_NAMES: Record<HotelLanguage, string> = { en: "English", fr: "Français", ar: "العربية" }
 
-/** `?lang=` lets a guest read the page in another language than the one the hotel or the message picked. */
-export const guestLanguage = (requested: string | string[] | undefined, fallback: HotelLanguage): HotelLanguage =>
-  HOTEL_LANGUAGES.find((language) => language === requested) ?? fallback
-
 const initials = (name: string) =>
   name
     .split(/\s+/)

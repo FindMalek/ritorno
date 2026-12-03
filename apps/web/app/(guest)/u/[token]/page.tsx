@@ -1,12 +1,11 @@
 import { consentWording } from "@ritorno/common/consent"
-import { DEFAULT_LOCALE } from "@ritorno/i18n"
-import { LinkIcon } from "lucide-react"
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import { connection } from "next/server"
-import { getLocale, getTranslations } from "next-intl/server"
-import { GuestShell, guestLanguage } from "@/components/guest-shell"
-import { GuestState } from "@/components/guest-state"
+import { getTranslations } from "next-intl/server"
+import { GuestShell } from "@/components/guest-shell"
 import { getUnsubscribePage } from "@/lib/api"
+import { resolveGuestLanguage } from "@/lib/guest-language"
 import { UnsubscribeForm } from "./unsubscribe-form"
 
 export const metadata: Metadata = {
@@ -15,23 +14,15 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 }
 
-export default async function Page({ params, searchParams }: PageProps<"/u/[token]">) {
+export default async function Page({ params }: PageProps<"/u/[token]">) {
   await connection()
-  const [{ token }, { lang }] = await Promise.all([params, searchParams])
+  const { token } = await params
   const page = await getUnsubscribePage(token)
 
-  if (!page) {
-    const language = guestLanguage(lang, guestLanguage(await getLocale(), DEFAULT_LOCALE))
-    const t = await getTranslations({ locale: language, namespace: "unsubscribe" })
-    return (
-      <GuestShell hotel={null} language={language}>
-        <GuestState heading="h1" icon={<LinkIcon />} title={t("invalidTitle")} body={t("invalid")} />
-      </GuestShell>
-    )
-  }
+  if (!page) notFound()
 
   // The consent log stores the wording in the guest's language, so the page cannot offer another one.
-  const language = page.language
+  const language = await resolveGuestLanguage()
   const t = await getTranslations({ locale: language, namespace: "unsubscribe" })
   const hotel = page.hotel.displayName
   return (
