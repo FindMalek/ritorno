@@ -7,6 +7,7 @@ export const statements = {
   guest: ["create", "read", "update", "delete", "export", "import"],
   offer: ["create", "read", "update", "delete", "redeem"],
   campaign: ["create", "read", "update", "delete", "send"],
+  conversation: ["read", "reply", "delete"],
 } as const
 
 export const ac = createAccessControl(statements)
@@ -22,6 +23,7 @@ export const hotelRoles = {
     guest: ["create", "read", "update", "delete", "export", "import"],
     offer: ["create", "read", "update", "delete", "redeem"],
     campaign: ["create", "read", "update", "delete", "send"],
+    conversation: ["read", "reply", "delete"],
   }),
   manager: ac.newRole({
     organization: ["update"],
@@ -30,6 +32,7 @@ export const hotelRoles = {
     guest: ["create", "read", "update", "delete", "export", "import"],
     offer: ["create", "read", "update", "delete", "redeem"],
     campaign: ["create", "read", "update", "delete", "send"],
+    conversation: ["read", "reply", "delete"],
     team: [],
     ac: ["read"],
   }),
@@ -40,6 +43,7 @@ export const hotelRoles = {
     guest: ["create", "read", "update"],
     offer: ["read", "redeem"],
     campaign: [],
+    conversation: ["read", "reply"],
     team: [],
     ac: ["read"],
   }),

@@ -14,6 +14,7 @@
     "./hotel": "./src/hotel.ts",
     "./color": "./src/color.ts",
     "./consent": "./src/consent.ts",
+    "./conversation": "./src/conversation.ts",
     "./contact": "./src/contact.ts",
     "./feedback-case": "./src/feedback-case.ts",
     "./phone": "./src/phone.ts",

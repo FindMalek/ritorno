@@ -1,0 +1,1 @@
+ALTER TABLE "messages" ADD CONSTRAINT "messages_id_hotel_unique" UNIQUE("id","hotel_id");
