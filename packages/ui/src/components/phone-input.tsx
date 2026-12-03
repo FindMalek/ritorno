@@ -74,7 +74,7 @@ function PhoneInput({ className, value, onValueChange, locale, copy, ...props }:
         autoComplete="tel"
         value={value.national}
         onChange={(event) => onValueChange(readPhone(event.target.value, value))}
-        className="h-full min-w-0 flex-1 rounded-e-lg bg-transparent px-3 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+        className="-my-px h-[calc(100%+2px)] min-w-0 flex-1 rounded-e-lg bg-transparent px-3 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
         {...props}
       />
       {Picker ? (
