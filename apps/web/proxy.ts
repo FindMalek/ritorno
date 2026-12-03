@@ -1,14 +1,16 @@
 import { PATHNAME_HEADER } from "@ritorno/i18n"
 import { localeProxy } from "@ritorno/i18n/proxy"
 import { type NextRequest, NextResponse } from "next/server"
-
-const GUEST_PATHS = ["/h/", "/q/", "/u/", "/s/", "/o/", "/r/"]
+import { asHotelLanguage, GUEST_LANG_HEADER, GUEST_PATHS } from "@/lib/guest"
 
 export function proxy(request: NextRequest) {
   // Guest pages pick their language from the hotel, the guest and `?lang=`, never from the site's locale cookie.
   if (GUEST_PATHS.some((path) => request.nextUrl.pathname.startsWith(path))) {
     const headers = new Headers(request.headers)
     headers.set(PATHNAME_HEADER, request.nextUrl.pathname)
+    const chosen = asHotelLanguage(request.nextUrl.searchParams.get("lang"))
+    if (chosen) headers.set(GUEST_LANG_HEADER, chosen)
+    else headers.delete(GUEST_LANG_HEADER)
     return NextResponse.next({ request: { headers } })
   }
   return localeProxy(request)
