@@ -12,7 +12,9 @@ The hotel owner makes the key in the dashboard, on **Guests, Import**, under "Se
 - It is shown once and stored only as a hash. Lost it? Make a new one.
 - Making a new key replaces the old one at once. Revoke stops all sending.
 - One key belongs to one hotel. Nothing in the body can name another hotel.
-- Each call is limited to 120 per minute per hotel. A sheet with more rows should send them in lists of up to 100.
+- Limits: 120 calls per minute per hotel, and a body of at most 256 KB. Send lists of up to 100 guests per call instead of one call per row.
+- A call with a wrong or missing key counts against the sender's address: after 30 in a minute it gets a 429 even with the right key. Good calls never count against the address, so tools that share an address (Zapier, Make, Google) do not slow each other down.
+- On a 429, wait the seconds in the `retry-after` header and send the same call again. It is safe: a guest already saved is merged, not duplicated.
 
 ## The request
 
@@ -55,35 +57,67 @@ A guest gets a consent only for a channel you send as `true`. A `false` is recor
 | 401 | The key is missing, wrong, replaced or revoked |
 | 403 | The hotel is suspended |
 | 422 | Nothing was saved. `errors` lists `index` and `message` for each guest |
-| 429 | Too many calls. Wait the seconds in `retry-after` |
+| 413 | The body is over 256 KB. Send fewer guests per call |
+| 429 | Too many calls. Wait the seconds in `retry-after`, then retry |
 
-Every answer has a readable `message`, and a guest is saved as an import (no welcome message is sent). Error messages name the field, never the value.
+Every answer has a readable `message` and the counts `created`, `merged`, `consentKept` and `errors`. Error messages name the field, never the value.
+
+`consentKept` counts guests who had withdrawn a channel and were sent as `true` again. The withdrawal stays: only the guest can opt in again. The `message` says so, so a sheet owner knows why a guest did not get the consent.
+
+Guests from the webhook are stored with the source `csv`, like an import. That is on purpose: an import sends no welcome message and counts no visit, which is right for a list pushed from another system. Use the QR page for a guest who is at the desk now.
+
+## Phone numbers
+
+Spreadsheets treat a phone as a number and drop a leading `+` or `0`: `+216 20 123 456` becomes `216 20 123 456` and `020 123 456` becomes `20123456`. A number without `+` is read as Tunisian (+216), so an international guest written that way is rejected or saved on the wrong number. Keep the column as text (Format, Number, Plain text) and write foreign numbers with their `+`.
 
 ## Google Sheets (Apps Script)
 
-In the sheet: Extensions, Apps Script. Put the key in Project Settings, Script properties as `RITORNO_KEY`, and the address as `RITORNO_URL`. Columns: A name, B phone, C email, D accepts WhatsApp (a checkbox), E sent.
+In the sheet: Extensions, Apps Script. Put the key in Project Settings, Script properties as `RITORNO_KEY`, and the address as `RITORNO_URL`. Columns: A name, B phone, C email, D accepts WhatsApp (a checkbox), E sent. Set column B to plain text (`sheet.getRange("B:B").setNumberFormat("@")`, or Format, Number, Plain text) before you paste numbers, so `+` and a leading `0` are kept.
+
+The script sends up to 100 rows per call and retries once when the answer is a 429.
 
 ```js
 function sendNewGuests() {
   const props = PropertiesService.getScriptProperties()
   const sheet = SpreadsheetApp.getActiveSheet()
-  const rows = sheet.getRange(2, 1, Math.max(sheet.getLastRow() - 1, 0), 5).getValues()
-  rows.forEach((row, i) => {
-    const [name, phone, email, whatsapp, sent] = row
-    if (sent || !phone) return
-    const response = UrlFetchApp.fetch(props.getProperty("RITORNO_URL"), {
-      method: "post",
-      contentType: "application/json",
-      headers: { Authorization: "Bearer " + props.getProperty("RITORNO_KEY") },
-      payload: JSON.stringify({ name, phone: String(phone), email, consent: { whatsapp: whatsapp === true } }),
-      muteHttpExceptions: true,
+  const last = sheet.getLastRow()
+  if (last < 2) return
+  const rows = sheet.getRange(2, 1, last - 1, 5).getDisplayValues()
+  const todo = rows.map((row, i) => ({ row, line: i + 2 })).filter(({ row }) => row[1] && !row[4])
+  for (let from = 0; from < todo.length; from += 100) {
+    const batch = todo.slice(from, from + 100)
+    const payload = JSON.stringify(
+      batch.map(({ row: [name, phone, email, whatsapp] }) => ({
+        name,
+        phone,
+        email,
+        consent: { whatsapp: whatsapp === "TRUE" },
+      })),
+    )
+    const send = () =>
+      UrlFetchApp.fetch(props.getProperty("RITORNO_URL"), {
+        method: "post",
+        contentType: "application/json",
+        headers: { Authorization: "Bearer " + props.getProperty("RITORNO_KEY") },
+        payload,
+        muteHttpExceptions: true,
+      })
+    let response = send()
+    if (response.getResponseCode() === 429) {
+      Utilities.sleep(Number(response.getHeaders()["retry-after"] || 30) * 1000)
+      response = send()
+    }
+    const answer = JSON.parse(response.getContentText())
+    const failed = new Map((answer.errors || []).map((e) => [e.index, e.message]))
+    batch.forEach(({ line }, i) => {
+      const note = response.getResponseCode() >= 400 && !answer.errors ? answer.message : failed.get(i)
+      sheet.getRange(line, 5).setValue(note || "ok")
     })
-    sheet.getRange(i + 2, 5).setValue(response.getResponseCode() === 200 ? "ok" : response.getContentText())
-  })
+  }
 }
 ```
 
-Run it by hand or add a trigger (Triggers, time driven). The fifth column keeps the answer, so a failed row shows its reason and a sent row is not sent again. The sheet has no email consent column, so no email consent is sent: add a column and send `email: true` only for guests who agreed.
+Run it by hand or add a time driven trigger. The fifth column keeps the answer per row: a failed row shows its reason and a row marked `ok` is not sent again (clear the cell to send it again, it is merged, not duplicated). The sheet has no email consent column, so no email consent is sent: add a column and send `email: true` only for guests who agreed.
 
 ## Zapier
 

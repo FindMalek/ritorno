@@ -38,8 +38,8 @@ export const RATE_LIMITS = {
   welcomeHotel: { limit: 60, windowMs: 60 * 60_000 },
   scanPhone: { limit: 5, windowMs: 24 * 60 * 60_000 },
   scanMessage: { limit: 1, windowMs: 24 * 60 * 60_000 },
-  // Inbound guests from a sheet or Zapier: the ip cap slows key guessing, the hotel cap fits a bulk push of a full sheet.
-  inboundIp: { limit: 60, windowMs: 60_000 },
+  // Inbound guests from a sheet or Zapier: the ip cap counts only refused keys, so it slows key guessing, the hotel cap fits a bulk push of a full sheet.
+  inboundIp: { limit: 30, windowMs: 60_000 },
   inboundHotel: { limit: 120, windowMs: 60_000 },
   scanHotel: { limit: 100, windowMs: 60 * 60_000 },
 } satisfies Record<string, RateLimitRule>
@@ -110,6 +110,11 @@ export function createRateLimiter(config: { upstashUrl?: string; upstashToken?: 
 /** First hop of `x-forwarded-for`. Only trust it behind a proxy that sets it (Dokploy, Vercel, Cloudflare do). */
 export function clientIp(headers: Headers): string | null {
   return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || null
+}
+
+/** The last `x-forwarded-for` hop: the one our own proxy appended, which a caller cannot choose (the first hop it can). */
+export function proxyHopIp(headers: Headers): string | null {
+  return headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || headers.get("x-real-ip") || null
 }
 
 /** Counts one hit on `key`. Throws 429 when over the rule. */
