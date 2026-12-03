@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import { CampaignForm } from "@/components/campaign-form"
 import { CampaignsForbidden } from "@/components/campaigns-forbidden"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { call, getQueryClient, hotelRole, serverOrpc } from "@/lib/api"
 import { getCampaignPreviewCopies } from "@/lib/preview-copy"
@@ -11,6 +12,8 @@ import { allows } from "@/lib/viewer"
 export const metadata: Metadata = { title: "New campaign" }
 
 export default async function NewCampaignPage() {
+  const none = await noHotelState()
+  if (none) return none
   const t = await getTranslations("campaigns")
   if (!allows(await hotelRole(), { campaign: ["create"] })) return <CampaignsForbidden />
   const queryClient = getQueryClient()

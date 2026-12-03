@@ -32,6 +32,7 @@ import { ConsentChange } from "@/components/guest-consent-controls"
 import { ConsentBadges, GuestDate, Phone, ReturningBadge } from "@/components/guest-list"
 import { GuestsBreadcrumb } from "@/components/guests-breadcrumb"
 import { MarkVisitButton } from "@/components/mark-visit-button"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 
@@ -59,6 +60,8 @@ function Rows({ children }: { children: React.ReactNode }) {
 }
 
 export default async function GuestPage({ params }: PageProps<"/guests/[id]">) {
+  const none = await noHotelState()
+  if (none) return none
   const { id } = await params
   const [t, tGuests, tMessages, locale, { role }] = await Promise.all([
     getTranslations("guests.detail"),

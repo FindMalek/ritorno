@@ -20,6 +20,7 @@ import { CaseStatusBadge, ScoreBadge } from "@/components/feedback-case-badges"
 import { FeedbackCaseForm } from "@/components/feedback-case-form"
 import { GiveOffer } from "@/components/give-offer"
 import { Phone } from "@/components/guest-list"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 
@@ -29,6 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FeedbackCasePage({ params }: PageProps<"/feedback/[id]">) {
+  const none = await noHotelState()
+  if (none) return none
   const { id } = await params
   const [t, tNav, tDetail, locale] = await Promise.all([
     getTranslations("feedbackCases"),

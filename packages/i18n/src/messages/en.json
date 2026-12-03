@@ -253,6 +253,12 @@
     "yours": "Your hotels",
     "switchError": "Could not switch hotel. Try again."
   },
+  "noHotel": {
+    "title": "Pick a hotel",
+    "admin": "No hotel is open. Pick one in the switcher at the top, or open the hotels list.",
+    "member": "Ask the Ritorno team to add you to your hotel.",
+    "open": "Open hotels"
+  },
   "guests": {
     "title": "Guests",
     "description": "Everyone who shared their details with your hotel.",
@@ -291,10 +297,6 @@
     "noMatch": {
       "title": "No guest matches",
       "description": "Try another search or clear the filters."
-    },
-    "noHotel": {
-      "title": "No hotel yet",
-      "description": "Ask the Ritorno team to add you to your hotel."
     },
     "loading": "Loading guests",
     "addButton": "Add guest",

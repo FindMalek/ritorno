@@ -11,6 +11,7 @@ import { MessageCircleIcon, ReceiptIcon, WalletIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { connection } from "next/server"
 import { getLocale, getTranslations } from "next-intl/server"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 
@@ -19,6 +20,8 @@ export const metadata: Metadata = { title: "Usage" }
 const ENTRY_TONES = { top_up: "success", usage: "neutral", refund: "info" } as const
 
 export default async function UsagePage() {
+  const none = await noHotelState()
+  if (none) return none
   await connection()
   const [t, locale] = await Promise.all([getTranslations("usage"), getLocale()])
   const forbidden = (error: unknown) => {

@@ -5,12 +5,15 @@ import { CalendarHeartIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import { HolidaysBoard } from "@/components/holidays-board"
+import { noHotelState } from "@/components/no-hotel"
 import { PageHeader } from "@/components/page-header"
 import { call, getQueryClient, serverOrpc } from "@/lib/api"
 
 export const metadata: Metadata = { title: "Holiday messages" }
 
 export default async function HolidaysPage() {
+  const none = await noHotelState()
+  if (none) return none
   const t = await getTranslations("holidays")
   const queryClient = getQueryClient()
   // Not `prefetchQuery`: it swallows the refusal, and the board then fetches during the server render and never loads.
