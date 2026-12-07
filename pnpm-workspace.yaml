@@ -13,58 +13,58 @@ overrides:
   esbuild@<=0.24.2: 0.25.12
 
 catalog:
-  "@ai-sdk/anthropic": 4.0.107
-  "@ai-sdk/groq": 4.0.86
-  "@ai-sdk/openai": 4.0.122
+  "@ai-sdk/anthropic": 4.0.114
+  "@ai-sdk/groq": 4.0.91
+  "@ai-sdk/openai": 4.0.129
   "@base-ui/react": ^1.9.0
-  "@biomejs/biome": 2.6.8
-  "@next/env": 16.4.6
+  "@biomejs/biome": 2.6.10
+  "@next/env": 16.5.0
   "@opentelemetry/api": 1.10.0
-  "@opentelemetry/exporter-trace-otlp-http": 0.301.2
-  "@opentelemetry/sdk-node": 0.301.2
+  "@opentelemetry/exporter-trace-otlp-http": 0.302.0
+  "@opentelemetry/sdk-node": 0.302.0
   "@kapso/whatsapp-cloud-api": 0.4.0
   "@opencoredev/email-sdk": 3.1.0
-  "@orpc/client": 1.16.4
-  "@orpc/openapi": 1.16.4
-  "@orpc/server": 1.16.4
-  "@orpc/tanstack-query": 1.16.4
-  "@orpc/zod": 1.16.4
-  "@axe-core/playwright": 4.14.0
-  "@playwright/test": 1.65.1
-  "@sentry/bun": 11.16.0
-  "@sentry/nextjs": 11.16.0
+  "@orpc/client": 1.17.3
+  "@orpc/openapi": 1.17.3
+  "@orpc/server": 1.17.3
+  "@orpc/tanstack-query": 1.17.3
+  "@orpc/zod": 1.17.3
+  "@axe-core/playwright": 4.14.1
+  "@playwright/test": 1.65.2
+  "@sentry/bun": 11.23.0
+  "@sentry/nextjs": 11.23.0
   "@react-email/components": 1.0.12
   "@react-email/render": 2.3.1
-  "@react-email/ui": 6.11.16
+  "@react-email/ui": 6.11.18
   "@shadcn/lint": 0.2.5
   "@tailwindcss/postcss": ^4
-  "@tanstack/react-query": 5.108.3
+  "@tanstack/react-query": 5.108.4
   "@types/bun": ^1.4.5
   "@types/mdx": ^2
   "@types/node": ^24.10.1
   "@types/react": ^19.3.3
   "@types/react-dom": ^19.2.3
-  ai: 7.0.179
-  better-auth: 1.7.28
+  ai: 7.1.0
+  better-auth: 1.7.29
   cmdk: 1.1.1
   drizzle-kit: 0.31.11
   drizzle-orm: 0.45.4
-  fflate: 0.8.2
-  fumadocs-core: 16.19.7
-  fumadocs-mdx: 15.6.4
-  fumadocs-ui: 16.19.7
-  libphonenumber-js: 1.13.17
-  lucide-react: 1.77.0
-  next: 16.4.6
-  next-intl: 4.15.3
-  oxlint: 1.95.0
-  pg-boss: 12.39.0
-  postgres: 4.1.1
+  fflate: 0.8.3
+  fumadocs-core: 16.19.10
+  fumadocs-mdx: 15.6.5
+  fumadocs-ui: 16.19.10
+  libphonenumber-js: 1.13.18
+  lucide-react: 1.87.0
+  next: 16.5.0
+  next-intl: 4.16.3
+  oxlint: 1.96.0
+  pg-boss: 12.41.0
+  postgres: 4.2.0
   react: 19.3.1
   react-dom: 19.3.1
-  react-email: 6.11.16
+  react-email: 6.11.18
   server-only: 0.0.1
-  shadcn: 4.23.0
+  shadcn: 4.24.0
   sonner: 2.0.8
   tailwindcss: ^4
   turbo: 2.11.13
