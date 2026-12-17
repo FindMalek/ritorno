@@ -111,6 +111,10 @@ services:
         GIT_SHA: ${GIT_SHA:-}
     environment:
       <<: *env
+    # No domain, so dokploy does not add it to dokploy-network: joined here to reach openobserve.
+    networks:
+      - default
+      - dokploy-network
     # The api runs the migrations on start, the worker waits for them.
     depends_on:
       api:
@@ -188,3 +192,7 @@ services:
 
 volumes:
   pg:
+
+networks:
+  dokploy-network:
+    external: true
