@@ -1,39 +1,34 @@
 import { localizedOffer } from "@ritorno/common/offers"
-import { DEFAULT_LOCALE } from "@ritorno/i18n"
 import { StatusBadge } from "@ritorno/ui/components/status-badge"
-import { CheckIcon, ClockIcon, GiftIcon, LinkIcon } from "lucide-react"
+import { CheckIcon, ClockIcon, GiftIcon } from "lucide-react"
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import { connection } from "next/server"
-import { getLocale, getTranslations } from "next-intl/server"
-import { GuestShell, guestLanguage } from "@/components/guest-shell"
+import { getTranslations } from "next-intl/server"
+import { GuestShell } from "@/components/guest-shell"
 import { GuestState } from "@/components/guest-state"
 import { OfferCodeCard } from "@/components/offer-code-card"
 import { getOfferPage } from "@/lib/api"
+import { resolveGuestLanguage } from "@/lib/guest-language"
 
-export const metadata: Metadata = {
-  title: "Offer",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
+const PRIVATE = { robots: { index: false, follow: false }, referrer: "no-referrer" } as const
+
+export async function generateMetadata({ params }: PageProps<"/o/[token]">): Promise<Metadata> {
+  const [{ token }, language] = await Promise.all([params, resolveGuestLanguage()])
+  const [page, t] = await Promise.all([getOfferPage(token), getTranslations({ locale: language, namespace: "titles" })])
+  return { ...PRIVATE, title: page ? t("offer", { hotel: page.hotel.displayName }) : undefined }
 }
 
 const DAY_FORMAT: Intl.DateTimeFormatOptions = { dateStyle: "long", timeZone: "Africa/Tunis" }
 
-export default async function Page({ params, searchParams }: PageProps<"/o/[token]">) {
+export default async function Page({ params }: PageProps<"/o/[token]">) {
   await connection()
-  const [{ token }, { lang }] = await Promise.all([params, searchParams])
+  const { token } = await params
   const page = await getOfferPage(token)
 
-  if (!page) {
-    const language = guestLanguage(lang, guestLanguage(await getLocale(), DEFAULT_LOCALE))
-    const t = await getTranslations({ locale: language, namespace: "offer" })
-    return (
-      <GuestShell hotel={null} language={language}>
-        <GuestState heading="h1" icon={<LinkIcon />} title={t("invalidTitle")} body={t("invalid")} />
-      </GuestShell>
-    )
-  }
+  if (!page) notFound()
 
-  const language = guestLanguage(lang, page.language)
+  const language = await resolveGuestLanguage()
   const t = await getTranslations({ locale: language, namespace: "offer" })
   const day = new Intl.DateTimeFormat(language, DAY_FORMAT)
   const words = localizedOffer(page.offer, language)

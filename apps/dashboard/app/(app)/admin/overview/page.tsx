@@ -23,7 +23,9 @@ import { PageHeader } from "@/components/page-header"
 import { consentRate } from "@/lib/admin"
 import { call, requireAdmin } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Platform overview" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("adminOverview"))("title") }
+}
 
 export default async function AdminOverviewPage() {
   await requireAdmin()

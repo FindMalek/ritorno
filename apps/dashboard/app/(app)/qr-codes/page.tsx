@@ -9,7 +9,9 @@ import { QrStudio } from "@/components/qr/studio"
 import { call, getQueryClient, hotelRole, serverOrpc } from "@/lib/api"
 import { allows } from "@/lib/viewer"
 
-export const metadata: Metadata = { title: "QR codes" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("qrCodes"))("title") }
+}
 
 /** The words printed on the paper: its language is picked on the page, so all three go to the browser. */
 async function kitWords(language: HotelLanguage, hotel: string): Promise<KitWords> {

@@ -6,7 +6,9 @@ import { RedeemScreen } from "@/components/redeem-screen"
 import { currentHotel, getQueryClient, serverOrpc } from "@/lib/api"
 import { redemptionStats, redemptionsList } from "@/lib/lists"
 
-export const metadata: Metadata = { title: "Redeem" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("redeem"))("title") }
+}
 
 export default async function RedeemPage() {
   const queryClient = getQueryClient()

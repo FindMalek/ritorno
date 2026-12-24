@@ -9,7 +9,9 @@ import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 import { getPreviewCopies } from "@/lib/preview-copy"
 
-export const metadata: Metadata = { title: "Hotel" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("hotelSettings"))("title") }
+}
 
 export default async function HotelPage({ searchParams }: PageProps<"/hotel">) {
   const { hotel: linked } = await searchParams

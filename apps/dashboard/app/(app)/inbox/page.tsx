@@ -5,7 +5,9 @@ import { InboxTabs } from "@/components/inbox-tabs"
 import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Inbox" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("inbox"))("title") }
+}
 
 export default async function InboxPage() {
   const [t, { items, unread }, hotel] = await Promise.all([

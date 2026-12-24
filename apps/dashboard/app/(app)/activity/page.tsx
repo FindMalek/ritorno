@@ -11,7 +11,9 @@ import { PageHeader } from "@/components/page-header"
 import { call, currentHotel, getQueryClient, serverOrpc } from "@/lib/api"
 import { actionLabel, hotelAuditPages, picked, urlDay } from "@/lib/audit"
 
-export const metadata: Metadata = { title: "Activity log" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("adminAudit"))("hotel.title") }
+}
 
 interface Params {
   action?: string

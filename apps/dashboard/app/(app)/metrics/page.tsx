@@ -16,7 +16,9 @@ import { CapturedChart } from "@/components/captured-chart"
 import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Metrics" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("metrics"))("title") }
+}
 
 const PERIODS = [7, 30, 90] as const
 type Period = (typeof PERIODS)[number]

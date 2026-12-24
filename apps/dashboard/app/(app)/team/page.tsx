@@ -10,7 +10,9 @@ import { PageHeader } from "@/components/page-header"
 import { TeamBoard } from "@/components/team-board"
 import { call } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Team" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("team"))("title") }
+}
 
 export default async function TeamPage() {
   const [t, tHotel] = await Promise.all([getTranslations("team"), getTranslations("hotelSettings")])

@@ -8,7 +8,9 @@ import { OffersBoard } from "@/components/offers-board"
 import { PageHeader } from "@/components/page-header"
 import { call, getQueryClient, serverOrpc } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Offers" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("offers"))("title") }
+}
 
 export default async function OffersPage() {
   const t = await getTranslations("offers")

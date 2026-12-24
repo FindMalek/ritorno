@@ -1,8 +1,7 @@
 import { HOTEL_LANGUAGES } from "@ritorno/common/hotel"
-import { DEFAULT_LOCALE } from "@ritorno/i18n"
-import { getLocale, getTranslations } from "next-intl/server"
+import { getTranslations } from "next-intl/server"
 import { type GuestErrorCopy, GuestErrorProvider } from "@/components/guest-error"
-import { guestLanguage } from "@/components/guest-shell"
+import { resolveGuestLanguage } from "@/lib/guest-language"
 
 /** The error boundary is a client component and runs before the page knows the guest's language, so it gets its few strings in every language. */
 export default async function GuestLayout({ children }: { children: React.ReactNode }) {
@@ -14,7 +13,7 @@ export default async function GuestLayout({ children }: { children: React.ReactN
   )
   const copy = Object.fromEntries(entries) as GuestErrorCopy
   return (
-    <GuestErrorProvider copy={copy} fallback={guestLanguage(await getLocale(), DEFAULT_LOCALE)}>
+    <GuestErrorProvider copy={copy} fallback={await resolveGuestLanguage()}>
       {children}
     </GuestErrorProvider>
   )

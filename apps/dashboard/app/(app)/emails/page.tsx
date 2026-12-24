@@ -5,7 +5,9 @@ import { EmailPreview } from "@/components/email-preview"
 import { PageHeader } from "@/components/page-header"
 import { call } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Emails" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("emails"))("title") }
+}
 
 export default async function EmailsPage() {
   const [t, hotel] = await Promise.all([getTranslations("emails"), call((api) => api.hotel.get()).catch(() => null)])

@@ -8,7 +8,9 @@ import { HolidaysBoard } from "@/components/holidays-board"
 import { PageHeader } from "@/components/page-header"
 import { call, getQueryClient, serverOrpc } from "@/lib/api"
 
-export const metadata: Metadata = { title: "Holiday messages" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("holidays"))("title") }
+}
 
 export default async function HolidaysPage() {
   const t = await getTranslations("holidays")
