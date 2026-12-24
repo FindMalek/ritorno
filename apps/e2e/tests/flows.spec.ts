@@ -78,11 +78,14 @@ test("the super admin creates a hotel and its owner accepts the invitation", asy
   await open(admin, `${URLS.dashboard}/admin/hotels/new`)
   await admin.getByLabel("Hotel name").fill(hotel.name)
   await expect(admin.getByText(`${hotel.slug} is available.`)).toBeVisible()
-  for (let step = 0; step < 3; step++) await admin.getByRole("button", { name: "Continue" }).click()
+  // desktop is one screen: no stepper to walk through
   await admin.getByLabel("Owner email").fill(email)
   await admin.getByRole("button", { name: "Create hotel and invite owner" }).click()
-  await expect(admin).toHaveURL(/\/admin\/hotels\/(?!new)[^/]+$/)
-  hotel.id = admin.url().split("/").pop() ?? ""
+  await expect(admin.getByRole("heading", { name: "Hotel created" })).toBeVisible()
+  await expect(admin.getByText(`/h/${hotel.slug}?src=desk`)).toBeVisible()
+  await expect(admin.getByRole("button", { name: "Open the hotel" })).toBeVisible()
+  const [created] = await db`select id from organization where slug = ${hotel.slug}`
+  hotel.id = String(created?.id)
 
   const [invite] = await db`select id from invitation where organization_id = ${hotel.id}`
   // as from the email: the link leads to sign in, then sign up carries the invitation along

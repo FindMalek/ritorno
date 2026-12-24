@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { HOTEL_HEALTHS, HOTEL_LANGUAGES, HOTEL_PLANS, HOTEL_STATUSES, LOGO_MAX_BYTES, LOGO_TYPES } from "../hotel"
+import { PROMO_CODE_PATTERN } from "../offers"
 
 const text = (max: number) => z.string().trim().min(1).max(max)
 const nullableText = (max: number) =>
@@ -94,8 +95,27 @@ export const hotelCreateSchema = z.object({
   displayName: text(80).optional(),
   primaryColor: hexColor.optional(),
   accentColor: hexColor.optional(),
+  replyToEmail: z.email().max(200).optional(),
   defaultLanguage: z.enum(HOTEL_LANGUAGES).optional(),
   timezone: timezone.optional(),
+  /** Asks for an upload url in the answer: the file goes up after the hotel exists. */
+  logo: logoUploadInputSchema.optional(),
+  firstOffer: z
+    .object({
+      title: text(80),
+      text: z.string().trim().max(400).default(""),
+      promoCode: z.string().trim().toUpperCase().regex(PROMO_CODE_PATTERN, "3 to 24 letters, numbers or dashes"),
+    })
+    .optional(),
+})
+
+export const hotelCreatedSchema = z.object({
+  hotel: hotelSchema,
+  capturePageUrl: z.string(),
+  /** `emailed` is false when no email left: the link is then sent by hand. */
+  invitation: z.object({ id: z.string(), url: z.string(), email: z.string(), emailed: z.boolean() }),
+  logoUpload: logoUploadSchema.nullable(),
+  offerId: z.string().nullable(),
 })
 
 export const adminHotelSchema = hotelSchema.extend({

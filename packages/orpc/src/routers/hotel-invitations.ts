@@ -43,6 +43,29 @@ async function email(
   }
 }
 
+/** The owner's invitation of a hotel that was just made: no member or pending checks to run. Nothing is sent or audited yet, `sendOwnerInvite` does that once the hotel is certain. */
+export async function insertOwnerInvite(context: Context & { user: { id: string } }, hotelId: string, address: string) {
+  const id = randomUUID()
+  await context.db.insert(invitation).values({
+    id,
+    organizationId: hotelId,
+    email: address,
+    role: "owner",
+    expiresAt: expiry(context),
+    inviterId: context.user.id,
+  })
+  return { id, email: address, url: `${context.config.dashboardUrl}/accept-invitation/${id}` }
+}
+
+export async function sendOwnerInvite(
+  context: Context & { user: { name: string } },
+  hotelId: string,
+  invite: { id: string; email: string; url: string },
+) {
+  await audit(context, { action: "hotel.invitation-create", targetId: invite.id, metadata: { hotelId } })
+  return { ...invite, emailed: await email(context, { ...invite, role: "owner", hotelId }) }
+}
+
 export const adminInvitationsRouter = {
   create: adminProcedure
     .route({

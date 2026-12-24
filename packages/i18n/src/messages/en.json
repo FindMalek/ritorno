@@ -1753,7 +1753,7 @@
   },
   "adminWizard": {
     "title": "New hotel",
-    "description": "Four short steps. The owner gets an invitation by email at the end.",
+    "description": "Fill it in once. The owner gets an invitation by email at the end.",
     "steps": "Steps",
     "stepOf": "Step {current} of {total}",
     "step": {
@@ -1768,6 +1768,10 @@
       "languages": {
         "title": "Language and time",
         "description": "Used for the capture page, messages and dates."
+      },
+      "offer": {
+        "title": "First offer",
+        "description": "Optional. A welcome gift guests see right after signing up. Skip it and add one later."
       },
       "owner": {
         "title": "Owner",
@@ -1784,7 +1788,6 @@
     "displayNameHint": "Leave empty to use the hotel name.",
     "primaryColor": "Primary color",
     "accentColor": "Accent color",
-    "logoLater": "The logo is added once the hotel exists, from its branding section.",
     "language": "Default language",
     "languageHint": "The capture page opens in this language. Guests can change it.",
     "timezone": "Timezone",
@@ -1798,14 +1801,44 @@
     "preview": "Preview",
     "previewCapture": "What guests see",
     "previewInvite": "What the owner receives",
-    "created": "Hotel created, invitation sent.",
     "errors": {
       "name": "Enter the hotel name.",
       "slug": "Enter an address for the page.",
       "slugFormat": "Use lowercase letters, digits and single dashes.",
       "slugTaken": "That address is already used. Try another.",
       "color": "Use a hex color like #0a7c66.",
-      "email": "Enter a valid email address."
+      "email": "Enter a valid email address.",
+      "logo": "Use a PNG, JPEG or WebP file of 1 MB at most.",
+      "offerCode": "Use 3 to 24 letters, numbers or dashes."
+    },
+    "logo": "Logo",
+    "logoUpload": "Choose a logo",
+    "logoReplace": "Replace",
+    "logoRemove": "Remove",
+    "logoHint": "PNG, JPEG or WebP, 1 MB at most.",
+    "replyTo": "Reply-to email",
+    "replyToHint": "Optional. Guests who answer a message write here.",
+    "offerTitle": "Offer title",
+    "offerTitleHint": "For example a free mint tea. Leave empty for no offer yet.",
+    "offerText": "Details (optional)",
+    "offerCode": "Promo code",
+    "offerCodeHint": "3 to 24 letters, numbers or dashes. Staff read it at redemption.",
+    "done": {
+      "title": "Hotel created",
+      "description": "It is ready. Here is what to share and do next.",
+      "qrTitle": "Guest page and QR link",
+      "qrHint": "The link behind the QR codes. Print them from the hotel's QR codes page.",
+      "inviteTitle": "Owner invitation",
+      "inviteSent": "The invitation email was sent. It is valid for 48 hours.",
+      "inviteNotSent": "No email left. Send the link below to the owner by hand.",
+      "inviteHint": "The owner opens this link, creates an account and joins the hotel.",
+      "logoFailed": "The logo could not be saved. Add it again from the hotel's branding section.",
+      "nextTitle": "Next steps",
+      "nextOffer": "Add a welcome offer from the hotel's Offers page.",
+      "nextPrint": "Print the QR codes and put them in rooms and at the front desk.",
+      "nextTest": "Scan one code with a phone and sign up as a test guest.",
+      "open": "Open the hotel",
+      "another": "Create another hotel"
     }
   },
   "adminOverview": {

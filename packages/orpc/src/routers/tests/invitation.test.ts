@@ -12,7 +12,11 @@ afterAll(() => app.close())
 
 test("the invited owner reads an invitation whose inviter left the hotel, nobody else does", async () => {
   const admin = await app.signUp("admin@example.com", { role: "admin" })
-  const hotel = await admin.client.admin.hotels.create({ name: "Dar", slug: "dar", ownerEmail: "owner@example.com" })
+  const { hotel } = await admin.client.admin.hotels.create({
+    name: "Dar",
+    slug: "dar",
+    ownerEmail: "owner@example.com",
+  })
   expect(await app.services.db.select().from(member).where(eq(member.organizationId, hotel.id))).toEqual([])
   const detail = await admin.client.admin.hotels.get({ id: hotel.id })
   const id = detail.invitations[0]?.id ?? ""
@@ -54,7 +58,11 @@ test("a removed manager's invite is dead, an admin's invite still works after th
   await expect(second.client.me.invitation({ id })).rejects.toMatchObject({ code: "NOT_FOUND" })
 
   const admin = await app.signUp("admin@riad.com", { role: "admin" })
-  const created = await admin.client.admin.hotels.create({ name: "Bey", slug: "bey", ownerEmail: "owner@bey.com" })
+  const { hotel: created } = await admin.client.admin.hotels.create({
+    name: "Bey",
+    slug: "bey",
+    ownerEmail: "owner@bey.com",
+  })
   const detail = await admin.client.admin.hotels.get({ id: created.id })
   const owner = await app.signUp("owner@bey.com")
   await accept(detail.invitations[0]?.id ?? "", owner.headers)
