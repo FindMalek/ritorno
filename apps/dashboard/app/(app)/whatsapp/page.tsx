@@ -46,7 +46,7 @@ export default async function WhatsAppScansPage() {
                     {scan.guestId ? (
                       <Link
                         href={`/guests/${scan.guestId}`}
-                        className="w-fit font-medium text-small underline-offset-4 hover:underline"
+                        className="touch-slop w-fit font-medium text-small underline-offset-4 hover:underline"
                       >
                         <bdi>{scan.guestName}</bdi>
                       </Link>

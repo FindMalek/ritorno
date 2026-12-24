@@ -106,7 +106,7 @@ export function GuestList({ hotelId, query, filtered, filters, empty }: GuestLis
         <span className="flex flex-wrap items-center gap-2">
           <Link
             href={`/guests/${guest.id}`}
-            className="font-medium underline-offset-4 hover:underline focus-visible:underline"
+            className="touch-slop font-medium underline-offset-4 hover:underline focus-visible:underline"
           >
             {guest.name}
           </Link>

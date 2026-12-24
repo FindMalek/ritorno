@@ -64,7 +64,7 @@ export async function HomeAttention({ alerts, unread, canMark, timeZone }: HomeA
             <div className="flex min-w-0 flex-col gap-0.5">
               <Link
                 href={`/feedback/${alert.id}`}
-                className="w-fit font-medium text-small underline-offset-4 hover:underline"
+                className="touch-slop w-fit font-medium text-small underline-offset-4 hover:underline"
               >
                 {alert.name}
               </Link>

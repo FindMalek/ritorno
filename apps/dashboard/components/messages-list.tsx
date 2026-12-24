@@ -82,7 +82,7 @@ export function MessagesList({ hotelId, query, timeZone, filtered, filters, empt
   const guest = (row: Row) => (
     <Link
       href={`/guests/${row.guestId}`}
-      className="font-medium underline-offset-4 hover:underline focus-visible:underline"
+      className="touch-slop font-medium underline-offset-4 hover:underline focus-visible:underline"
     >
       {row.guestName}
     </Link>
@@ -123,7 +123,7 @@ export function MessagesList({ hotelId, query, timeZone, filtered, filters, empt
   const card = (row: Row) => (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-start justify-between gap-3">
-        <span className="min-w-0 truncate">{guest(row)}</span>
+        <span className="min-w-0 truncate coarse:-my-3 coarse:py-3">{guest(row)}</span>
         {row.notSent ? null : status(row)}
       </div>
       <span className="flex items-center gap-2 text-sm">

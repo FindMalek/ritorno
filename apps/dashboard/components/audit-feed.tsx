@@ -102,7 +102,7 @@ function Target({ entry }: { entry: AdminEntry }) {
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-x-2">
       {entry.hotelName && entry.hotelId ? (
-        <Link href={`/admin/hotels/${entry.hotelId}`} className="underline-offset-4 hover:underline">
+        <Link href={`/admin/hotels/${entry.hotelId}`} className="touch-slop underline-offset-4 hover:underline">
           {entry.hotelName}
         </Link>
       ) : entry.targetId ? null : (

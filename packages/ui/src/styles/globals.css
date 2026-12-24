@@ -181,6 +181,19 @@
   letter-spacing: 0;
 }
 
+/* Hit slop for a text link on touch: 12px above and below a 20px line is the 44px touch size, and the layout does not move. Fixed rem, because a percentage inset does not resolve on an inline element. */
+@utility touch-slop {
+  position: relative;
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: -0.75rem;
+      inset-inline: 0;
+    }
+  }
+}
+
 @utility touch-target {
   min-block-size: var(--spacing-touch);
   min-inline-size: var(--spacing-touch);
