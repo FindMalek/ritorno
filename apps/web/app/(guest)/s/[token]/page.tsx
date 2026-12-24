@@ -1,14 +1,15 @@
-import { DEFAULT_LOCALE } from "@ritorno/i18n"
 import { buttonVariants } from "@ritorno/ui/components/button"
 import { Textarea } from "@ritorno/ui/components/textarea"
-import { CheckIcon, CircleAlertIcon, ClockIcon, ExternalLinkIcon, LinkIcon } from "lucide-react"
+import { CheckIcon, CircleAlertIcon, ClockIcon, ExternalLinkIcon } from "lucide-react"
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import { connection } from "next/server"
-import { getLocale, getTranslations } from "next-intl/server"
-import { GuestShell, guestLanguage } from "@/components/guest-shell"
+import { getTranslations } from "next-intl/server"
+import { GuestShell } from "@/components/guest-shell"
 import { GuestState } from "@/components/guest-state"
 import { SubmitButton } from "@/components/submit-button"
 import { getSurveyPage } from "@/lib/api"
+import { resolveGuestLanguage } from "@/lib/guest-language"
 import { sendSurvey } from "./actions"
 
 export const metadata: Metadata = {
@@ -38,17 +39,9 @@ export default async function Page({ params, searchParams }: PageProps<"/s/[toke
   const { error, lang } = await searchParams
   const page = await getSurveyPage(token)
 
-  if (!page) {
-    const language = guestLanguage(lang, guestLanguage(await getLocale(), DEFAULT_LOCALE))
-    const t = await getTranslations({ locale: language, namespace: "survey" })
-    return (
-      <GuestShell hotel={null} language={language}>
-        <GuestState heading="h1" icon={<LinkIcon />} title={t("invalidTitle")} body={t("invalid")} />
-      </GuestShell>
-    )
-  }
+  if (!page) notFound()
 
-  const language = guestLanguage(lang, page.language)
+  const language = await resolveGuestLanguage()
   const t = await getTranslations({ locale: language, namespace: "survey" })
   const hotel = page.hotel.displayName
   const closed = page.state !== "open"
