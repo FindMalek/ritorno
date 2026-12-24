@@ -11,12 +11,13 @@ import {
   SheetTrigger,
 } from "@ritorno/ui/components/sheet"
 import { cn } from "@ritorno/ui/lib/utils"
-import { LogOutIcon, MenuIcon, MessageSquareIcon } from "lucide-react"
+import { CircleHelpIcon, LogOutIcon, MenuIcon, MessageSquareIcon } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import { openFeedback } from "@/components/feedback-button"
+import { useGuideHref } from "@/components/guide-link"
 import { setLocale } from "@/components/preferences-menu"
 import { type Me, signOut, UserAvatar } from "@/components/user-menu"
 import { activeHref, navGroups } from "@/lib/nav"
@@ -41,6 +42,7 @@ export function MoreSheet({
   const tShell = useTranslations("shell")
   const locale = useLocale()
   const pathname = usePathname()
+  const guide = useGuideHref()
   const [open, setOpen] = useState(false)
   // The switcher navigates on its own, so close on any page change.
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger
@@ -107,6 +109,15 @@ export function MoreSheet({
             </div>
           </fieldset>
           <div className="flex flex-col">
+            <Button
+              variant="ghost"
+              className="justify-start"
+              render={<a href={guide} target="_blank" rel="noreferrer" />}
+              nativeButton={false}
+            >
+              <CircleHelpIcon data-icon="inline-start" />
+              {tShell("help")}
+            </Button>
             <Button
               variant="ghost"
               className="justify-start"

@@ -3,6 +3,7 @@ import type { PrintWarning } from "@ritorno/common/qr"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
+import { GuideLink } from "@/components/guide-link"
 import { PageHeader } from "@/components/page-header"
 import type { KitWords } from "@/components/qr/art"
 import { QrStudio } from "@/components/qr/studio"
@@ -46,7 +47,14 @@ export default async function QrCodesPage() {
   ]
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={
+          <>
+            {t("description")} <GuideLink section="qr" />
+          </>
+        }
+      />
       <div className="p-4 md:p-6">
         <HydrationBoundary state={dehydrate(queryClient)}>
           <QrStudio words={words} fixable={fixable} />
