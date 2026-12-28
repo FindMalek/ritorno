@@ -4,7 +4,7 @@ description: Which PMS and CRM systems hotels run, how guest data comes out of e
 ---
 
 <Callout type="warn" title="Confidence">
-Field names below come from vendor documentation or help centres read in December 2026. Anything marked (not verified) could not be read from a public page. Which systems Tunisian hotels really run is largely **unconfirmed**: only Xlia has a source, and that source is the vendor. We never invented a column or an endpoint. The rule is to confirm on a real export from a pilot hotel before we build.
+Field names below come from vendor documentation or help centres read in December 2026. Anything marked (not verified) could not be read from a public page. Which systems Tunisian hotels really run is largely **unconfirmed**: only Xlia has a source, and that source is the vendor. In December 2026 Rayen's contacts named Fidelio, Arabsoft (Xlia) and Opera Cloud (hearsay, not checked by us). Hotix was added on 24 December by Malek. We never invented a column or an endpoint. The rule is to confirm on a real export from a pilot hotel before we build.
 </Callout>
 
 ## What this means in short
@@ -23,12 +23,16 @@ Field names below come from vendor documentation or help centres read in Decembe
 | System | Who uses it | Way out | Cost | Effort |
 |---|---|---|---|---|
 | Xlia (Arabsoft) | Vendor says 400 plus hotels in Tunisia, Algeria and Morocco (vendor claim). Modules: Front Office, Back Office, Mobile Housekeeping, Tablet Ordering | Unknown. No public export guide or API found. A two-way channel manager link to eRevMax exists, which is a connection for rates and bookings, not guest data | Not public | 3 to 5 (not verified) |
+| Hotix | Added by Malek on 24 December 2026. HotelGenius is said to list it as a partner (read 24 December, not visible on 28 December) | Unknown. [#495](https://github.com/FindMalek/ritorno/issues/495) asks: export, scheduled report, API, cost and who authorises it | Not public | Unknown (not verified) |
+| Fidelio | Named by Rayen's contacts as used in Tunisia (hearsay). To our understanding it is the older Oracle Hospitality system that Opera replaced (to verify) | Unknown. No public export guide read | Not public | Unknown (not verified) |
+| Oracle OPERA Cloud | Named by Rayen's contacts as used in Tunisia (hearsay). It is international, so one mapping can reach foreign hotels as well | See the international table below | Not public | 1 by hotel export, 5 by API |
+| Optima | Named in issue [#496](https://github.com/FindMalek/ritorno/issues/496) with no source and no detail. We have read nothing about it | Unknown | Unknown | Unknown (not verified) |
 | Local PMS and others | Not verified. No source names other Tunisian PMS in use | Ask each hotel | Unknown | Unknown |
 | Excel and paper | Our assumption for small hotels and tour operator rooming lists, not sourced | Excel or CSV upload, photo of a register is out of scope | None | 1 |
 | Booking.com extranet | Every hotel that sells online | XLS download from the bookings area. Email is a masked alias ending in `@guest.booking.com` or `@partner.booking.com`. Phone numbers are hidden by default | Free | 1, but little usable contact |
 | Expedia Partner Central | Same | The public docs describe an API to retrieve reservations, not a file export. Guest names, email and phone exist in the model but email can be missing. Column names of a download: not verified | Free | 2 to 5 |
 
-Xlia is the system to understand first because of its reach. Existing issues: [#93](https://github.com/FindMalek/ritorno/issues/93) (Xlia CSV mapping) and [#97](https://github.com/FindMalek/ritorno/issues/97) (PMS connector, Xlia first). The first step for both is a conversation with Arabsoft (+216 71 95 12 48, arabsoft@arabsoft.com.tn per their site) and with two hotels that run it, to see what Xlia prints or exports for a guest list.
+Xlia is the system to understand first because of its reach. Existing issues: [#93](https://github.com/FindMalek/ritorno/issues/93) (Xlia CSV mapping), [#495](https://github.com/FindMalek/ritorno/issues/495) (Hotix), [#497](https://github.com/FindMalek/ritorno/issues/497) (Fidelio and Opera) and [#97](https://github.com/FindMalek/ritorno/issues/97) (PMS connectors, Xlia and Hotix). The first step for both is a conversation with Arabsoft (+216 71 95 12 48, arabsoft@arabsoft.com.tn per their site) and with two hotels that run it, to see what Xlia prints or exports for a guest list.
 
 ## International systems
 
@@ -61,18 +65,22 @@ No other fixture is saved because no public source lists the columns. Add one as
 
 ## Ranked build list
 
+Re-ranked on 28 December 2026. The rule: no mapping before we hold a real file from a hotel, with the guests removed. The [roadmap](/docs/roadmap#what-is-next-in-order-28-december-2026) puts presets after the first real PMS export because a preset is only worth building once we have seen real files, and the first campaign should not wait for it.
+
 | Rank | What | Issue | Why |
 |---|---|---|---|
-| 1 | Universal CSV and Excel importer with auto-mapped columns | [#434](https://github.com/FindMalek/ritorno/issues/434) | Works for every system above, including Excel and paper turned into a sheet. No vendor needed |
+| 1 | Universal CSV and Excel importer with auto-mapped columns (built) | [#434](https://github.com/FindMalek/ritorno/issues/434) | Works for every system, including Excel. No vendor needed |
 | 2 | Known header presets | [#439](https://github.com/FindMalek/ritorno/issues/439) | Little Hotelier, Mews, Odoo, HubSpot and Zoho files map with no clicks |
-| 3 | Inbound webhook for Sheets, Zapier, Make | [#435](https://github.com/FindMalek/ritorno/issues/435) | One endpoint covers any tool that can send JSON |
-| 4 | Xlia: ask Arabsoft, then CSV mapping | [#93](https://github.com/FindMalek/ritorno/issues/93) | Biggest local reach, blocked by unknowns |
-| 5 | Cloudbeds guest sync | [#436](https://github.com/FindMalek/ritorno/issues/436) | Documented, self-serve key, but not confirmed in Tunisia |
-| 6 | Mews guest sync | [#437](https://github.com/FindMalek/ritorno/issues/437) | Good API, needs a partner token |
-| 7 | HotelRunner reservation pull | [#438](https://github.com/FindMalek/ritorno/issues/438) | Research first |
-| 8 | Xlia API connector | [#97](https://github.com/FindMalek/ritorno/issues/97) | Only if Arabsoft has an interface |
+| 3 | Daily arrivals and departures upload | [#492](https://github.com/FindMalek/ritorno/issues/492) | The report a front desk already prints, uploaded each day. The emailed variant is [#493](https://github.com/FindMalek/ritorno/issues/493) |
+| 4 | Xlia, Hotix, Fidelio and Opera export mapping, each after a real file | [#93](https://github.com/FindMalek/ritorno/issues/93), [#495](https://github.com/FindMalek/ritorno/issues/495), [#497](https://github.com/FindMalek/ritorno/issues/497) | The four systems named for Tunisia. Order is the order in which a hotel hands us a file |
+| 5 | Inbound webhook for Sheets, Zapier, Make (built) | [#435](https://github.com/FindMalek/ritorno/issues/435) | One endpoint covers any tool that can send JSON, and lets a hotel send an offer from a sheet |
+| 6 | PMS API connectors (Xlia, Hotix) | [#97](https://github.com/FindMalek/ritorno/issues/97) | Only if a vendor has an interface and a hotel pays for it |
 
-OPERA, Protel and RoomRaccoon API work is not filed. Each needs a partner agreement and none of them is confirmed in our market. Their file exports go through the importer.
+### Closed as not planned on 28 December 2026
+
+Cloudbeds ([#436](https://github.com/FindMalek/ritorno/issues/436)), Mews ([#437](https://github.com/FindMalek/ritorno/issues/437)) and HotelRunner ([#438](https://github.com/FindMalek/ritorno/issues/438)). No one in Tunisia is known to run them. The research above stays as reference, and their file exports still go through the importer. Reopen one if a hotel we sign runs it.
+
+OPERA API, Protel and RoomRaccoon API work is not filed. Each needs a partner agreement. The Opera file export is covered by [#497](https://github.com/FindMalek/ritorno/issues/497).
 
 Not planned: a Booking.com or Expedia connector. Guest contact is masked, so it brings little value, and the [capture first](/docs/decisions/capture-first) decision stands.
 
@@ -82,13 +90,17 @@ Not planned: a Booking.com or Expedia connector. Guest contact is masked, so it 
 2. **No system needed.** A hotel with no PMS, or one we cannot connect to, starts the same day with the QR page and the importer. We do not wait for a vendor.
 3. **Only guests who said yes.** We never message a guest without recorded consent, and we will not use the masked Booking.com or Expedia emails. You see how many of your guests we can actually reach before we send anything.
 
-Do not promise: a live link to Xlia, Opera or Protel, a Booking.com or Expedia guest sync, or a date for any of them.
+4. **Send us the file, we map it.** For a hotel on Xlia, Hotix, Fidelio or Opera: the hotel or its IT exports the guest list or the daily arrivals report, we map the columns after seeing the real file, and the next days can be uploaded the same way.
+
+Do not promise: a live link to Xlia, Hotix, Fidelio, Opera or Protel, a Booking.com or Expedia guest sync, or a date for any of them. Do not say we support a system until we have mapped a real file from it.
 
 ## Open questions
 
 Added to [what we could not confirm](/docs/not-confirmed):
 
-- What does Xlia export for a guest list, and does it have an API
+- What do Xlia, Hotix, Fidelio and Opera export for a guest list, and which have an API
+- Whether Fidelio really is the older Oracle Hospitality system that Opera replaced, and whether Tunisian hotels still run it
+- What Optima is, and whether any hotel we can reach runs it
 - Which PMS do the first pilot hotels really run
 - Exact columns of the Booking.com extranet XLS and of the Expedia Partner Central download
 - HotelRunner access conditions and field names
