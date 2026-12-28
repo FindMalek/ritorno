@@ -19,20 +19,56 @@ A loyalty and guest relationship tool for hotels in Tunisia. The hotel owns the 
 
 The buyer is the owner or the general manager.
 
+<Callout type="info" title="Direction changed, December 2026">
+The first segment moved from small guesthouses to larger independent hotels that already run a PMS. The change comes from Rayen's contacts, which we have not checked ourselves. See [what we could not confirm](/docs/not-confirmed).
+</Callout>
+
 | Order | Segment | Note |
 |---|---|---|
-| 1 | Guesthouses and boutique hotels up to 30 rooms | First. The owner decides fast. |
-| 2 | Hotels with a large Tunisian clientele | Locals are reachable and rebook. |
-| 3 | Spa and restaurant hotels | Offers have a clear place to land. |
+| 1 | Independent hotels of about 30 to 200 rooms with a PMS | First. They hold about 5,000 guest records each (to verify on a real export) and the data arrives through an export, not a QR scan. Rayen can reach 3 to 4 of them for the new year campaign (his estimate). |
+| 2 | Guesthouses and boutique hotels up to 30 rooms | Later, self-serve. QR capture and the importer, little hand holding. |
+| 3 | Hotels with a large Tunisian clientele, spa and restaurant hotels | Offers have a clear place to land. Often overlaps with row 1. |
 | 4 | Tour operator all-inclusive resorts | Later. They do not own their guests. |
 | 5 | Groups and chains | Later. |
 
-Which segment the first three pilots come from is still an [open decision](/docs/decisions#open-decisions).
+The segment decision is recorded in [small local hotels first](/docs/decisions/small-local-hotels-first), which now reads as superseded in part. Why larger hotels first: a list of 5,000 guests is worth messaging on day one, while a guesthouse has to build one scan by scan. Why it is risky: a larger hotel has more people to convince, may have a contract with its PMS vendor, and its list may carry no consent. See [risks](/docs/risks).
+
+## The product, with the new direction
+
+A hotel writes a new offer on our dashboard, or sends it from a sheet through the webhook, and Ritorno sends the WhatsApp and the email by itself. The hotel does not have to ask us to launch each message.
+
+For that to work the guests must already be in Ritorno, so data has to arrive without typing:
+
+| Way in | Status | Issue |
+|---|---|---|
+| CSV and Excel importer with column mapping | Built | [#434](https://github.com/FindMalek/ritorno/issues/434) |
+| Daily arrivals and departures upload | Planned | [#492](https://github.com/FindMalek/ritorno/issues/492) |
+| Import from an emailed report | Planned | [#493](https://github.com/FindMalek/ritorno/issues/493) |
+| Xlia (Arabsoft) export mapping | Waiting for a real file | [#93](https://github.com/FindMalek/ritorno/issues/93) |
+| Hotix export mapping | Waiting for a real file | [#495](https://github.com/FindMalek/ritorno/issues/495) |
+| Fidelio and Opera export mapping | Waiting for a real file | [#497](https://github.com/FindMalek/ritorno/issues/497) |
+| Inbound webhook for sheets and tools | Built | [#435](https://github.com/FindMalek/ritorno/issues/435) |
+
+Details are in [integrations](/docs/integrations). Email is the first channel for the new year campaign because WhatsApp sending is blocked by a Meta payment error ([#488](https://github.com/FindMalek/ritorno/issues/488)).
+
+## What the hotel can do on its own
+
+- Import its guest list and map the columns, with no call to us.
+- Write an offer and send it to a segment by email, and by WhatsApp once sending is unblocked.
+- See how many guests it can actually reach before it sends.
+- Export or delete any guest, or all of them.
+
+What still needs us: the first setup of a hotel, templates approved by Meta, and any PMS file we have not seen.
+
+## Time frame (Rayen's plan, not ours)
+
+Build an online presence with good clients in about four months, then look for a buyer or investor by the end of summer 2027. We treat this as a goal, not a promise. A buyer pays for recurring revenue and hotels that stay, see [roadmap](/docs/roadmap#exit-plan-our-reading). We do not plan to sell guest data: see [data rules](/docs/data-rules#pooled-data-is-not-ours-to-sell).
 
 ## Why a hotel says yes, in order of speed
 
 | When | What the hotel gets |
 |---|---|
+| Day 1 | A message to the list the hotel already has, for example the new year offer. Only guests whose consent is recorded. |
 | Week 1 | Unhappy guest alerts. The manager fixes it the same day. |
 | Month 1 | More Google reviews, because every guest gets the invite. |
 | Months 2 to 3 | A contact list the hotel owns, and offers to fill low season, the spa and the restaurant. |

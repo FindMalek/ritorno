@@ -14,7 +14,7 @@ Every important choice gets a short record: context, decision, why, why not, con
 | Branding is config | Custom code per client | Custom work turns a SaaS into an agency | [Branding is config](/docs/decisions/branding-is-config) |
 | One bucket, prefix per hotel | Bucket per client | Less ops, separate later if a hotel asks | [One bucket, prefix per hotel](/docs/decisions/one-bucket-prefix-per-hotel) |
 | Email and WhatsApp first | SMS on day one | SMS is one way, sender ID is slow, WhatsApp is where Tunisians talk | [Email and WhatsApp first](/docs/decisions/email-and-whatsapp-first) |
-| Small local hotels first | Tour operator resorts first | The owner decides fast, locals are reachable | [Small local hotels first](/docs/decisions/small-local-hotels-first) |
+| Independent hotels of about 30 to 200 rooms with a PMS first, guesthouses later (December 2026, proposed) | Tour operator resorts first | They hold a list worth messaging on day one. Replaces the first row of the old segment order | [Small local hotels first](/docs/decisions/small-local-hotels-first) |
 | Free pilot then paid | Building for months before selling | Prices are untested | [Free pilot then paid](/docs/decisions/free-pilot-then-paid) |
 
 ## Architecture decisions
@@ -32,12 +32,15 @@ Every important choice gets a short record: context, decision, why, why not, con
 
 ## Open decisions
 
-1. Which segment for the first three pilots.
-2. Is the first release scope right.
-3. Plan table and price points, see [pricing](/docs/pricing).
-4. Which legal entity invoices hotels.
-5. Product name and domain (tn or global).
-6. Does SMS have to be in the first release.
-7. The self-hosted server or a small VPS for the pilot, see [infrastructure](/docs/infrastructure).
+Updated 28 December 2026.
+
+1. The segment is now larger independent hotels with a PMS, guesthouses later. To be accepted by the team, then the record above is rewritten.
+2. Yearly price per hotel and what it includes: 99, 249, 549 a month or 200 to 240 a year, see [pricing](/docs/pricing) and [#498](https://github.com/FindMalek/ritorno/issues/498).
+3. Which PMS we map first, after the first real file: Xlia, Hotix, Fidelio or Opera ([#93](https://github.com/FindMalek/ritorno/issues/93), [#495](https://github.com/FindMalek/ritorno/issues/495), [#497](https://github.com/FindMalek/ritorno/issues/497)).
+4. SMS is later, not in the first release. Closed for now, reopen if a hotel needs it.
+5. The production server or a small VPS, see [infrastructure](/docs/infrastructure) and [#485](https://github.com/FindMalek/ritorno/issues/485).
+6. Which legal entity invoices hotels, and the hotel contract and filing pack, [#487](https://github.com/FindMalek/ritorno/issues/487).
+7. Product name and domain (tn or global).
+8. Clinics as a second customer type, parked, [#499](https://github.com/FindMalek/ritorno/issues/499).
 
 Things we could not confirm, which feed these decisions, are in [what we could not confirm](/docs/not-confirmed).

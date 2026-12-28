@@ -7,7 +7,29 @@ description: Plans and prices we want to test with hotels. All prices are untest
 Every number on this page is our own guess. Nothing comes from a Tunisian source yet. The pilots and the price talks decide the real plans.
 </Callout>
 
-## Plans (TND per hotel per month)
+## Two hypotheses, side by side
+
+<Callout type="warn" title="Open decision">
+Rayen asked for a yearly price as low as possible for each hotel. The choice is open, tracked in [#498](https://github.com/FindMalek/ritorno/issues/498). Neither column is tested with a hotel.
+</Callout>
+
+| | Plans from November (below) | Rayen's ask, December 2026 |
+|---|---|---|
+| Price | 99, 249 or 549 TND a month | 200 to 240 TND a year per hotel, 20 to 30 a month |
+| Per year | Starter 99 x 12 = 1,188 TND. Growth 249 x 12 = 2,988. Pro 549 x 12 = 6,588 | 200 to 240 |
+| Ratio | Starter is about 5 times Rayen's number (1,188 / 240 is 4.95, 1,188 / 200 is 5.94) | 1 |
+| WhatsApp | Prepaid balance at cost plus 20 to 30 percent | He asked about unlimited WhatsApp |
+| Payment | Manual billing, bank transfer, cash or D17 | Card direct debit or cash, hotel's choice (his words: a monthly debit from the hotel's card, or cash) |
+| Segment it fits | Small hotels | Larger hotels with about 5,000 guests |
+
+What we cannot say yet:
+
+- Unlimited WhatsApp cannot be promised before we know the per-message cost for a list of 5,000 guests, by country and category. That work is [#490](https://github.com/FindMalek/ritorno/issues/490). We cite no Meta price on this page because we have not read the current rate card for Tunisia.
+- Whether we can take a card on file or set up direct debit in Tunisia is unverified. Stripe may not work for Tunisia, see below.
+- Whether the price should depend on the number of guests or rooms is open. A flat yearly price with email included and WhatsApp priced by usage is one option that keeps the margin safe.
+- Cheap and email-only could still be a loss: support and onboarding time per hotel is real cost.
+
+## Plans (TND per hotel per month), November hypothesis
 
 | Plan | Price | For |
 |---|---|---|
@@ -19,7 +41,7 @@ Every number on this page is our own guess. Nothing comes from a Tunisian source
 
 - Setup fee: 300 to 600 TND, free for the first three pilots.
 - WhatsApp and SMS: cost plus 20 to 30 percent, drawn from a prepaid balance, so there are no surprise bills.
-- Pilots are free for 60 to 90 days, then paid.
+- Pilots are free for 60 to 90 days, then paid. The new year campaign with larger hotels may run on the same terms (to confirm with Ryan and Rayen).
 - Annual prepay gets two months free.
 
 ## Anchor
@@ -28,10 +50,11 @@ Western hotel CRMs ask about 5 to 15 USD per room per month. At about 3 TND per 
 
 ## How we test it
 
-Ryan tests the plans in 5 to 10 hotel talks and asks:
+Ryan tests the plans in 5 to 10 hotel talks. For larger hotels he also shows the yearly 200 to 240 TND idea and asks:
 
 - Per room or flat price
-- Bank transfer, cash or D17
+- Bank transfer, cash, D17 or card direct debit
+- Whether a yearly price paid once is easier than a monthly one
 - Which plan the hotel would pick, and what would make them pick the next one
 
 Use the [price-test sheet](/docs/pitch#price-test-sheet) to record the answers.

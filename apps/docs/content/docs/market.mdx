@@ -13,9 +13,11 @@ Facts marked (vendor claim) or (to verify) are not confirmed. Where we could not
 - Occupancy was 35.3 percent in H1 2025 on 173,970 beds. 164 to 177 hotels are closed.
 - Tour operators squeeze prices and margins. Tunisians are over 45 percent of Hammamet reservations in one report.
 - Guest reviews complain about dated rooms, bland all-inclusive food, extras charged, and managers dismissing complaints.
-- Xlia (Arabsoft) is a PMS that runs in 400 plus hotels. Its API is unknown (to verify).
+- Xlia (Arabsoft) is a PMS that runs in 400 plus hotels (vendor claim). Its API is unknown (to verify).
+- December 2026, from Rayen's contacts (hearsay, to verify with real hotels): Tunisian hotels use Fidelio, Arabsoft (Xlia) and Opera Cloud. Hotix was added on 24 December. Opera Cloud is international, so one mapping can reach hotels outside Tunisia too. Fidelio is, to our understanding, the older Oracle Hospitality system that Opera replaced (to verify).
+- One hotel is said to hold about 5,000 guest records (Rayen's estimate, to verify on a real export).
 
-What this means for us: most hotels live on tour operator packages and probably never see the guest contact, so capture comes first. Low occupancy makes offers to fill low season a real need. Reviews that mention ignored complaints make the unhappy guest alert a strong opener.
+What this means for us: larger hotels with a PMS already hold a list, so the first campaign can start from an import, see [integrations](/docs/integrations). The paragraph that follows was written in November for guesthouses and still applies to them: most hotels live on tour operator packages and probably never see the guest contact, so capture comes first. Low occupancy makes offers to fill low season a real need. Reviews that mention ignored complaints make the unhappy guest alert a strong opener.
 
 ## Channels and rules
 
@@ -39,13 +41,25 @@ The rules we apply are in [data and consent rules](/docs/data-rules).
 
 Local payments include D17 and e-DINAR. Stripe may not work for Tunisia (to verify). Billing is manual at first, see [pricing](/docs/pricing).
 
+## Second customer type, parked: aesthetic clinics
+
+An idea from the team chat, tracked in [#499](https://github.com/FindMalek/ritorno/issues/499). Aesthetic doctors could send their patients: birthday offers, news about treatments, seasonal promotions, appointment reminders, follow ups after a treatment, loyalty rewards, reactivation of patients who have not come in a while, skincare advice, VIP offers and referral campaigns. We do not build any of it now and no clinic feature is on the [roadmap](/docs/roadmap).
+
+Why we park it:
+
+- Health data is more sensitive under Law 2004-63 (to confirm with a lawyer, see [#487](https://github.com/FindMalek/ritorno/issues/487)). A patient list tells something about a person's health, which a hotel guest list does not.
+- Appointment reminders need a calendar or booking integration. We have none, and we have not seen what clinics use.
+- "Points" and "rewards" conflict with the [recognition over points](/docs/decisions/recognition-over-points) decision.
+- We have no clinic we can talk to. The first step would be five conversations, not code.
+
 ## How the research connects to decisions
 
 | Finding | Decision |
 |---|---|
 | Hotels may hold no contacts and the Xlia API is unknown | [Capture first](/docs/decisions/capture-first), no PMS connector in v1 |
 | SMS is one way and sender ID is slow | [Email and WhatsApp first](/docs/decisions/email-and-whatsapp-first) |
-| Tour operators own their guests | [Small local hotels first](/docs/decisions/small-local-hotels-first) |
+| Tour operators own their guests | [Small local hotels first](/docs/decisions/small-local-hotels-first), now widened to larger independent hotels with a PMS |
+| Hotels use Fidelio, Xlia, Opera and Hotix (hearsay) | One importer first, then a mapping per system once we hold a real file |
 | Guests say programs lost value | [Recognition over points](/docs/decisions/recognition-over-points) |
 | Prices are untested | [Free pilot then paid](/docs/decisions/free-pilot-then-paid) |
 

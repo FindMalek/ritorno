@@ -86,6 +86,12 @@ Every extra question lowers the number of guests who finish the form, and every 
 - Staff can change a guest's number on the edit page (`guests.update` with `phone`). A number another guest of the same hotel has is refused (`CONFLICT` with that guest's id), never merged; other hotels do not count. WhatsApp consent was given for the old number, so a change turns it off, logged as a staff consent event, even when it was only a typo. Staff turn it back on after asking the guest. Email and stay details consent stay. QR scans kept for the old number are deleted in the same transaction. Messages created before the change (`guests.phone_changed_at`) went to the old number, so a STOP never uses them to pick a hotel or to find the sender of a hidden-number reply. The change writes a `guest.phone-change` audit entry without either number.
 - A CSV import never re-grants a withdrawn channel. When a guest said yes to a channel and later withdrew it (unsubscribe, STOP or staff), a "yes" in an imported row is ignored for that channel and nothing is added to the consent log: an old list must not override a withdrawal. The import summary counts these rows (`consentKept`). The guest can opt in again from the QR page or the unsubscribe page, and staff can grant it back on the guest page (logged with the staff source).
 
+## Pooled data is not ours to sell
+
+- The hotel owns its guest data and the guest consent is logged per channel for that hotel. We do not sell, rent or pool a guest list across hotels, and we do not plan to include guest data in the sale of the company.
+- Anonymous combined stats stay ours, as above. What counts as anonymous enough is to confirm with a lawyer.
+- Status: our reading, to confirm with a lawyer in [#487](https://github.com/FindMalek/ritorno/issues/487). Until then no one pitches the data as an asset.
+
 ## Isolation
 
 - Every guest row and every query is scoped by hotel id. See [hotel is an organization](/docs/decisions/hotel-is-organization).

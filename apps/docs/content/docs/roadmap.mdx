@@ -3,7 +3,30 @@ title: Roadmap and milestones
 description: Versions V1 to V4, the gate between them, and how they map to the eight GitHub milestones.
 ---
 
-Each version starts when the gate before it is met, not on a date. The numbers on the GitHub milestones are the priority order.
+Each version starts when the gate before it is met, not on a date. The numbers on the GitHub milestones are the priority order. The V1 to V4 table below is the November plan and the order above leads when they disagree.
+
+## What is next, in order (28 December 2026)
+
+The direction changed: larger hotels with a PMS first, see [vision](/docs/vision#segments). In order:
+
+1. Unblock WhatsApp sending, [#488](https://github.com/FindMalek/ritorno/issues/488). Email goes first meanwhile.
+2. Get one real export from a hotel's PMS, with guests removed: Xlia ([#93](https://github.com/FindMalek/ritorno/issues/93)), Hotix ([#495](https://github.com/FindMalek/ritorno/issues/495)), Fidelio or Opera ([#497](https://github.com/FindMalek/ritorno/issues/497)).
+3. Header presets ([#439](https://github.com/FindMalek/ritorno/issues/439)), daily arrivals upload ([#492](https://github.com/FindMalek/ritorno/issues/492)) and the emailed report ([#493](https://github.com/FindMalek/ritorno/issues/493)).
+4. Run the new year campaign for the first 3 to 4 hotels Rayen reaches, by email.
+5. Compute the WhatsApp cost for 5,000 guests ([#490](https://github.com/FindMalek/ritorno/issues/490)) and decide the yearly price ([#498](https://github.com/FindMalek/ritorno/issues/498)).
+6. Hotel contract and data filing pack ([#487](https://github.com/FindMalek/ritorno/issues/487)) and the production server ([#485](https://github.com/FindMalek/ritorno/issues/485)).
+
+Gates, each one a yes or no:
+
+| Gate | Test |
+|---|---|
+| WhatsApp unblocked | A real template reaches a test phone from production |
+| First real PMS export | A file from a hotel, guests removed, saved as a fixture and mapped |
+| First paid hotel | A hotel pays, in any form, after seeing a campaign result |
+
+Not on the roadmap: clinic features ([#499](https://github.com/FindMalek/ritorno/issues/499), parked in [market](/docs/market#second-customer-type-parked-aesthetic-clinics)) and SMS, which stays later.
+
+Rayen's wish is a presence with good clients in about four months and a sale by the end of summer. We treat it as a target, not a promise.
 
 ## Versions and gates
 
@@ -42,7 +65,7 @@ V1 is what we build now. In order:
 9. Hotel dashboard and the feedback widget.
 10. Production deploy and pilot onboarding.
 
-**Not in V1:** SMS, PMS integration, points or tiers, AI features, guest app, custom domains, WhatsApp inbox, multi-property, online payments, booking engine.
+**Not in V1 (November plan):** SMS, live PMS connectors (file imports of PMS exports are in), points or tiers, AI features, guest app, custom domains, WhatsApp inbox, multi-property, online payments, booking engine.
 
 **Success for V1:** three pilot hotels, 200 consented guests each in month one, at least one hotel still using it, two paying by the end of month three.
 
@@ -66,8 +89,8 @@ Shared loyalty across hotels, restaurants and spas in a destination, guest app, 
 4. Add what they cannot get elsewhere: AI, offers, recognition.
 5. Their old system is no longer needed.
 
-Replacing a PMS is huge, because hotels run rooms and billing on it. Each step must be useful alone. Do not build any of this early, but keep the data model open for it.
+Step 2 is now the way in for larger hotels: their PMS export is the first data, and the QR page comes second. Replacing a PMS is huge, because hotels run rooms and billing on it. Each step must be useful alone. Do not build any of this early, but keep the data model open for it.
 
 ## Exit plan (our reading)
 
-A buyer pays for recurring revenue, low churn, hotels clustered in one destination, integrations like Xlia, clean data agreements and anonymous benchmarks. A raw guest database is a liability, not an asset.
+A buyer pays for recurring revenue, low churn, hotels clustered in one destination, integrations like Xlia, clean data agreements and anonymous benchmarks. A raw guest database is a liability, not an asset, and it is not ours to sell, see [data rules](/docs/data-rules#pooled-data-is-not-ours-to-sell).
